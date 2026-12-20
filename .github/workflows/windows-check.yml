@@ -9,11 +9,11 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
       - name: Install with Windows PowerShell
         shell: powershell
         run: |
-          Get-Content -Raw -Encoding UTF8 .\install.ps1 | Invoke-Expression
+          # Fetched by address: actions/checkout does not support SHA-256 repositories.
+          irm https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/install.ps1 | iex
           $dir = "$env:LOCALAPPDATA\BermudaWeather"
           if (-not (Test-Path "$dir\BermudaWeather.exe")) { throw 'The app was not built.' }
           if (-not (Test-Path "$([Environment]::GetFolderPath('Desktop'))\Bermuda Weather.lnk")) { throw 'No desktop shortcut.' }
