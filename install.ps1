@@ -229,7 +229,7 @@ static class Host
         r.UserAgent = "BermudaWeatherApp/1.0 (personal desktop app)";
         r.Timeout = 20000;
         r.ReadWriteTimeout = 20000;
-        r.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+        r.AutomaticDecompression = DecompressionMethods.GZip; // .NET cannot read the deflate format some servers send
         using (HttpWebResponse a = (HttpWebResponse)r.GetResponse())
         using (Stream s = a.GetResponseStream())
         using (MemoryStream b = new MemoryStream())
