@@ -1,6 +1,6 @@
 # Bermuda Weather
 
-A Windows desktop app for Bermuda's weather: current readings, warnings, hourly gusts, seas inside and outside the reef, and tides.
+A Windows desktop app for Bermuda's weather: current readings, warnings, charts, hourly gusts, seas inside and outside the reef, and tides.
 
 ![Bermuda Weather icon](icon/icon-256.png)
 
@@ -12,7 +12,7 @@ Paste this into PowerShell and press Enter. No administrator rights needed.
 irm https://raw.githubusercontent.com/unknownleaves/bermuda-weather/main/install.ps1 | iex
 ```
 
-It needs Microsoft Edge or Google Chrome. Run the same line again to update.
+It needs Microsoft Edge or Google Chrome. After that, use the **Check for updates** button in the app.
 
 ## Where the numbers come from
 
@@ -24,3 +24,5 @@ This is not an official Bermuda Weather Service app. For safety decisions, go by
 ## Build
 
 `python build.py` joins the files in `src` and `icon` into `install.ps1`.
+
+To release an update, raise the number in `VERSION`, run `python build.py` and push to `main`. Installed apps offer it on their Update button.

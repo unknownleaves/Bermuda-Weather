@@ -1,10 +1,13 @@
 import base64,struct,textwrap,html
 ico=open('icon/icon.ico','rb').read();off=open('icon/offset').read()
 b64="\n".join(textwrap.wrap(base64.b64encode(ico).decode(),120))
-app=open('src/app.src.html').read().replace('/*PARSE*/',open('src/parse.js').read()).strip();cs=open('src/Host.cs').read().strip()
+app=open('src/app.src.html').read().replace('/*PARSE*/',open('src/parse.js').read()).replace('/*CHARTS*/',open('src/charts.js').read()).strip();cs=open('src/Host.cs').read().strip()
+assert app.count('const C={gust')==1
+ver=open('VERSION').read().strip();app=app.replace('%VER%',ver);cs=cs.replace('%VER%',ver)
 for x in(app,cs):
     assert x.isascii() and not any(l.startswith("'@") for l in x.splitlines()) and '\t' not in x
 ps=r"""# Bermuda Weather - installs for your Windows account only, no admin needed.
+# Version: %VER%
 & {
 $ErrorActionPreference = 'Stop'
 $dir = Join-Path $env:LOCALAPPDATA 'BermudaWeather'
@@ -23,6 +26,7 @@ try {
     $csc = @("$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe", "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
     if (-not $csc) { throw 'The .NET Framework 4 compiler that comes with Windows was not found.' }
     Get-Process -Name BermudaWeather -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } | Stop-Process -Force
+    Get-CimInstance Win32_Process -Filter "Name='msedge.exe' OR Name='chrome.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like "*$dir\window*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
     Start-Sleep -Milliseconds 700
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -55,7 +59,7 @@ try {
 }
 }
 """
-ps=ps.replace('%APP%',app).replace('%CS%',cs).replace('%ICO%',b64).replace('%OFF%',off)
+ps=ps.replace('%APP%',app).replace('%CS%',cs).replace('%ICO%',b64).replace('%OFF%',off).replace('%VER%',ver)
 assert ps.isascii();open('install.ps1','w').write(ps)
 page='''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Bermuda Weather installer</title>
 <meta name="claude:search" content="Copy page for the Bermuda Weather Windows app. One button copies a PowerShell script to paste into PowerShell, which installs the app. Pink, white and blue cottage colours.">
@@ -66,4 +70,5 @@ main{padding:28px 24px}ol{padding-left:22px;margin:0 0 24px}pre{background:#2311
 <header><div><h1>Bermuda Weather for Windows</h1><p>Copy the script, then paste it into PowerShell and press Enter.</p><button id="c">Copy script</button> <span id="s" role="status"></span></div></header>
 <main><div><ol><li>Press Copy script.</li><li>Open PowerShell from the Start menu. It does not need to run as administrator.</li><li>Press Ctrl+V, then Enter.</li></ol><p>The app opens by itself and adds a desktop shortcut. It needs Microsoft Edge or Chrome.</p><pre id="p" tabindex="0">'''+html.escape(ps)+'''</pre></div></main>
 <script>{const p=document.getElementById('p'),s=document.getElementById('s');document.getElementById('c').onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);s.textContent='Copied. Now paste it into PowerShell.'}catch(e){const r=document.createRange();r.selectNodeContents(p);const g=getSelection();g.removeAllRanges();g.addRange(r);s.textContent='Selected below. Press Ctrl+C to copy it.'}}}</script></body></html>'''
-
+import os
+if os.environ.get('COPY_PAGE'):open(os.environ['COPY_PAGE'],'w').write(page)

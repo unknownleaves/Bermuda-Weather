@@ -18,6 +18,7 @@ function pObs(html,now){
   if(!rows.length)throw Error('no observations found');
   const day=dateOf((/Observations\s+\w+, ([A-Z][a-z]+ \d{1,2}, \d{4})/.exec(t)||[])[1])??Math.floor(now/864e5)*864e5;
   const o=rows[0],[a,b]=o.hm.split(':').map(Number);o.at=day+(a*60+b)*60000;if(o.at>now+15*60000)o.at-=864e5;
+  let prev=o.at;rows.forEach(r=>{const[x,y]=r.hm.split(':').map(Number);let v=Math.floor(prev/864e5)*864e5+(x*60+y)*60000;if(v>prev)v-=864e5;r.at=prev=v;});o.rows=rows.filter(r=>r.at>=o.at-24*H);
   const old=rows.find((r,i)=>i>0&&Math.abs(((a*60+b)-(+r.hm.slice(0,2)*60+ +r.hm.slice(3))+1440)%1440-180)<=35);
   o.trend=old&&o.mb&&old.mb?o.mb-old.mb:null;
   const u=/UV Index:\s*([\d.]+)/.exec(t);o.uv=u?u[1]:null;return o;

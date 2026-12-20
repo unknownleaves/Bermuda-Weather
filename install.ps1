@@ -1,4 +1,5 @@
 # Bermuda Weather - installs for your Windows account only, no admin needed.
+# Version: 1.1.0
 & {
 $ErrorActionPreference = 'Stop'
 $dir = Join-Path $env:LOCALAPPDATA 'BermudaWeather'
@@ -34,7 +35,7 @@ main{min-height:calc(100vh - 60px)}.sm{font-size:14px}.foot{padding-block:22px 2
 .card{background:#fff;border-radius:6px;padding:16px;margin-top:10px}.card p{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
 /* gusts */
 .gust{color:#1a0d14;padding-top:24px}.gh{display:flex;flex-wrap:wrap;gap:20px 60px;align-items:center}.gn{font:800 290px/.78 "Barlow Condensed",Impact,sans-serif;letter-spacing:-8px;padding:20px 8px 14px 0}
-.bars{display:flex;gap:4px;overflow-x:auto;margin:20px 0 6px;padding-bottom:6px}.bars button{flex:1 0 28px;height:250px;padding:0;border:0;background:none;color:inherit;font-size:13px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;align-items:stretch}
+.bars{display:flex;gap:4px;overflow-x:auto;margin:20px 0 6px;padding-bottom:6px}.bars button{flex:1 0 34px;height:260px;padding:0;border:0;background:none;color:inherit;font-size:15px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;align-items:stretch}
 .bars s{display:block;text-decoration:none;border:3px solid #1a0d14;position:relative}.bars [aria-pressed=true] s{background:#1a0d14}.bars u{position:absolute;left:-3px;right:-3px;border-top:3px dotted #1a0d14;text-decoration:none}
 .band{background:#1a0d14;color:#fff;margin-top:20px;padding:24px 0}.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:12px 0 18px}.mods b{display:block;font-size:32px;line-height:1.15}
 /* reef */
@@ -42,12 +43,23 @@ main{min-height:calc(100vh - 60px)}.sm{font-size:14px}.foot{padding-block:22px 2
 .flag{border-radius:6px;padding:12px 16px;margin:16px 0;background:#fff}.flag.y{background:#ffd23f}.flag.r{background:#d8301f;color:#fff}.flag strong{font-size:20px;display:block}
 .seas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.seas b{font:700 70px/1 Gabarito,"Segoe UI",sans-serif;letter-spacing:-2px}.seas small{font-size:24px}
 .scene{display:block;width:100%;height:280px;background:#dfe9e6;margin:-1px 0}.tide{display:block;width:100%;height:190px}
-@media(max-width:760px){.wrap{padding-inline:18px}.fx circle{display:none}.hero,.two{grid-template-columns:minmax(0,1fr)}.big{font-size:136px}.stats{grid-template-columns:repeat(2,auto)}.gn{font-size:220px}.seas b{font-size:46px}.mods{gap:8px}nav .sp{display:none}}
+/* charts */
+.charts{background:#f0a196;color:#3a1512;padding-top:22px}.charts h2{margin:30px 0 14px}.cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}h2+.cg{margin-top:0}
+.cc{margin:0;background:#fff;color:#2b1512;border-radius:8px;padding:20px 18px 12px}.cc h3{font:700 23px/1.15 Gabarito,"Segoe UI",sans-serif;margin:0 0 4px}.cc p{font-size:15px;color:#5f5552}.cc .ks{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px;color:#2b1512}
+.k i,.tip i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:7px;vertical-align:4px}.k i.bnd{height:14px;background:#d1431f;opacity:.22;vertical-align:-2px}
+.ch{position:relative;margin-top:8px;touch-action:pan-y}.ch svg{display:block;max-width:100%}.ch text{font:500 14px Figtree,"Segoe UI",sans-serif;fill:#4d4340}.ch .hl{fill:#2b1512;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.ch .big1{font-size:17px;font-weight:700}
+.tip{position:absolute;top:22px;background:#2b1512;color:#fff;border-radius:8px;padding:10px 13px;font-size:15px;line-height:1.5;pointer-events:none;white-space:nowrap;z-index:2}.tip span{display:block}.tip[hidden]{display:none}.tip i{background:#fff}
+.rb{display:flex;gap:8px;margin-bottom:16px}.rb button{height:44px;padding:0 18px;border:2px solid #3a1512;border-radius:8px;background:none;color:#3a1512}.rb button[aria-pressed=true]{background:#3a1512;color:#fff}
+.rg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;align-items:center;margin:16px 0 8px}.rn{display:flex;justify-content:space-between;gap:14px}.rn span{margin-left:auto}.rt2{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:8px;align-items:center}.rt2 em{font-style:normal;font-weight:700;font-size:17px;white-space:nowrap}.rt2 em:first-child{text-align:right;font-weight:500}.tr{height:18px;background:#f1ecea;border-radius:4px;position:relative}.tr i{position:absolute;top:0;bottom:0;border-radius:4px}
+details{background:#fff;border-radius:8px;margin-top:18px;padding:0 18px}summary{font-weight:600;padding:16px 0;cursor:pointer}.sc{overflow-x:auto;padding-bottom:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 10px;border-top:1px solid #e4dfdc;white-space:nowrap}th:first-child{text-align:left}
+nav #upd.new{background:#ffd84d;color:#2c2100}.cc+.foot,.cg+.cc{margin-top:18px}.reef .cc{margin-top:26px}.wall .cc{margin-top:18px}
+@media(max-width:760px){.cg{grid-template-columns:minmax(0,1fr)}.cc{padding-inline:12px}.wrap{padding-inline:18px}.fx circle{display:none}.hero,.two{grid-template-columns:minmax(0,1fr)}.big{font-size:136px}.stats{grid-template-columns:repeat(2,auto)}.gn{font-size:220px}.seas b{font-size:46px}.mods{gap:8px}nav .sp{display:none}}
 </style></head><body>
-<nav><div class="wrap"><b>Bermuda</b><button data-tab="home">Home</button><button data-tab="gust">Gusts</button><button data-tab="reef">Reef</button><span class="sp"></span>
-<button id="unit"></button><a class="b" href="https://www.windy.com/32.364/-64.678?gust,32.364,-64.678,8" target="_blank" rel="noopener">Open Windy</a><button id="ref">Refresh</button></div></nav>
+<nav><div class="wrap"><b>Bermuda</b><button data-tab="home">Home</button><button data-tab="charts">Charts</button><button data-tab="gust">Gusts</button><button data-tab="reef">Reef</button><span class="sp"></span>
+<button id="unit"></button><a class="b" href="https://www.windy.com/32.364/-64.678?gust,32.364,-64.678,8" target="_blank" rel="noopener">Open Windy</a><button id="ref">Refresh</button><button id="upd">Check for updates</button></div></nav>
 <div id="bad" role="status" hidden></div><main id="m"><div class="wrap" style="color:#fff;padding-top:60px"><h1>Reading weather.bm...</h1></div></main>
 <script>
+const VER='1.1.0';
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const H=3600000;
@@ -68,6 +80,7 @@ function pObs(html,now){
   if(!rows.length)throw Error('no observations found');
   const day=dateOf((/Observations\s+\w+, ([A-Z][a-z]+ \d{1,2}, \d{4})/.exec(t)||[])[1])??Math.floor(now/864e5)*864e5;
   const o=rows[0],[a,b]=o.hm.split(':').map(Number);o.at=day+(a*60+b)*60000;if(o.at>now+15*60000)o.at-=864e5;
+  let prev=o.at;rows.forEach(r=>{const[x,y]=r.hm.split(':').map(Number);let v=Math.floor(prev/864e5)*864e5+(x*60+y)*60000;if(v>prev)v-=864e5;r.at=prev=v;});o.rows=rows.filter(r=>r.at>=o.at-24*H);
   const old=rows.find((r,i)=>i>0&&Math.abs(((a*60+b)-(+r.hm.slice(0,2)*60+ +r.hm.slice(3))+1440)%1440-180)<=35);
   o.trend=old&&o.mb&&old.mb?o.mb-old.mb:null;
   const u=/UV Index:\s*([\d.]+)/.exec(t);o.uv=u?u[1]:null;return o;
@@ -104,7 +117,7 @@ function pModel(txt){const h=JSON.parse(txt).hourly;if(!h||!h.time)throw Error('
 
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let save={};try{save=JSON.parse(localStorage.bw||'{}')}catch(e){}
-const S={tab:'home',f:!!save.f,pick:0,day:0,d:{},err:{},meta:{}};
+const S={tab:'home',ch:{},range:24,tbl:false,f:!!save.f,pick:0,day:0,d:{},err:{},meta:{}};
 const NAMES={obs:'current readings',pub:'the daily forecast',mar:'the marine forecast',warn:'warnings',tide:'tides',sun:'sun times',model:'the hourly models'};
 const DIR=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'],dir=d=>DIR[Math.round(d/22.5)%16];
 const now=()=>wall(Date.now()),u=x=>new Date(x);
@@ -119,13 +132,13 @@ async function months(id,p){const n=u(now()),y=n.getUTCFullYear(),m=n.getUTCMont
 let busy=0;
 async function load(force){if(busy)return;busy=1;$('#ref').textContent='Reading...';const q=force?'?force=1':'';
   await Promise.all([src('obs',q,h=>pObs(h,now())),src('pub',q,h=>pFc(h)),src('mar',q,h=>pFc(h,true)),src('warn',q,pWarn),src('model','',pModel),months('tide',pTide),months('sun',pSun)]);
-  busy=0;$('#ref').textContent='Refresh';draw();}
+  S.note='';busy=0;$('#ref').textContent='Refresh';draw();}
 const RANK=[/hurricane/i,/storm(?!s)/i,/gale/i,/tornado|thunder|wind|flood/i,/small craft/i];
 const rank=w=>{const i=RANK.findIndex(r=>r.test(w.name));return i<0?9:i};
 function warnings(){const l=[...(S.d.warn||[])];[S.d.pub,S.d.mar].forEach(f=>(f?.warnings||[]).forEach(w=>{if(!l.some(x=>x.name==w.name&&x.valid.toLowerCase()==w.valid.toLowerCase()))l.push(w)}));
   return {list:l,top:[...l].sort((a,b)=>rank(a)-rank(b))[0],sure:!!S.d.warn&&!S.err.warn&&!S.meta.warn?.stale};}
 const ahead=()=>{const n=now();return (S.d.model||[]).filter(h=>h.at>n-H)};
-function problems(){const out=[],n=now();for(const k in NAMES){if(S.err[k]&&!S.d[k])out.push('Could not read '+NAMES[k]+'.');else if(S.err[k]||S.meta[k]?.stale)out.push('Showing a saved copy of '+NAMES[k]+(S.meta[k]?' from '+tm(wall(S.meta[k].at))+' '+dn(wall(S.meta[k].at)):'')+'.');}
+function problems(){const out=S.note?[S.note]:[],n=now();for(const k in NAMES){if(S.err[k]&&!S.d[k])out.push('Could not read '+NAMES[k]+'.');else if(S.err[k]||S.meta[k]?.stale)out.push('Showing a saved copy of '+NAMES[k]+(S.meta[k]?' from '+tm(wall(S.meta[k].at))+' '+dn(wall(S.meta[k].at)):'')+'.');}
   if(S.d.obs&&n-S.d.obs.at>2*H)out.push('The airport reading is old: '+tm(S.d.obs.at)+' '+dn(S.d.obs.at)+'.');
   if(S.d.pub?.issued&&n-S.d.pub.issued>14*H)out.push('The official forecast is old: issued '+S.d.pub.issuedText+'.');
   if(S.err.warn||S.meta.warn?.stale)out.push('Check weather.bm for current warnings.');return out;}
@@ -148,7 +161,7 @@ function home(){
    (o?'<p class="big">'+P([o.c,o.f])+'</p><p class="cond">'+esc(o.sky)+'</p>':'<h1>No current reading</h1>')+'</div><div>'+warn+
    (o?'<div class="stats"><p>Wind<b>'+(o.dir=='Calm'?'Calm':esc(o.dir)+' '+o.kt+' kt')+'</b>'+(o.gust?'Gusts '+o.gust+' kt':'')+'</p><p>Humidity<b>'+o.rh+'%</b></p><p>Pressure<b>'+(o.mb||'--')+' mb</b>'+(o.trend==null?'':o.trend<0?'Falling, '+o.trend+' in 3 h':o.trend>0?'Rising, +'+o.trend+' in 3 h':'Steady')+'</p><p>UV<b>'+esc(o.uv??'--')+'</b></p></div><p class="sm" style="margin-top:12px">Measured '+tm(o.at)+' at L.F. Wade Airport</p>':'')+'</div></div></div>'+
    '<svg class="roof" aria-hidden="true" viewBox="0 0 1200 110" preserveAspectRatio="none"><path d="M880 0h70v60h-70z" fill="#fff"/><path d="M870 0h90v10h-90z" fill="#dfe5e6"/><path d="M0 110V100H50V86H100V72H150V58H200V44H250V30H950V44H1000V58H1050V72H1100V86H1150V100H1200V110Z" fill="#fff"/><path d="M200 44H1000M150 58H1050M100 72H1100M50 86H1150M0 100H1200" stroke="#cfd8da" stroke-width="2"/></svg></section>'+
-   '<section class="wall"><div class="wrap">'+(bl.length?'<h2>'+title+'</h2><div class="hrs" tabindex="0">'+bl.map(b=>'<div class="'+(b.g>=lim?'hot':'')+'">'+hh(b.at)+'<b>'+T(b.t)+'</b><i>'+b.g+' kt</i>'+(b.r<.1?'Dry':b.r.toFixed(1)+' mm')+'</div>').join('')+'</div><p class="sm">Temperature, top gust and rain for each 3 hours, '+esc(a[0].name)+' model. See Gusts for the other models.</p>':'')+
+   '<section class="wall"><div class="wrap">'+(bl.length?'<h2>'+title+'</h2><div class="hrs" tabindex="0">'+bl.map(b=>'<div class="'+(b.g>=lim?'hot':'')+'">'+hh(b.at)+'<b>'+T(b.t)+'</b><i>'+b.g+' kt</i>'+(b.r<.1?'Dry':b.r.toFixed(1)+' mm')+'</div>').join('')+'</div><p class="sm">Temperature, top gust and rain for each 3 hours, '+esc(a[0].name)+' model. </p>'+windChart(24):'')+
    '<div class="two"><div><h2>Official forecast</h2>'+(p?'<p style="margin-top:10px">'+esc(p.synopsis)+'</p>':'<p style="margin-top:10px">It could not be read. Check weather.bm.</p>')+ds+'</div><div>'+(td.length?'<h2>Next tides</h2><div class="card">'+td.map(x=>'<p><b>'+(x.hi?'High':'Low')+'</b><span>'+dn(x.at).slice(0,3)+' '+tm(x.at)+', '+x.m.toFixed(1)+' m</span></p>').join('')+'</div>':'')+
    (ns?'<h2 style="margin-top:24px">Sun</h2><div class="card"><p><b>Sunrise</b><span>'+dn(ns.up).slice(0,3)+' '+tm(ns.up)+'</span></p><p><b>Sunset</b><span>'+tm(ns.down)+'</span></p>'+(S.d.mar?.sst?'<p><b>Sea</b><span>'+P(S.d.mar.sst)+'</span></p>':'')+'</div>':'')+'</div></div><div class="foot">'+credit()+'</div></div></section>';
 }
@@ -156,10 +169,10 @@ function official(at){const ps=S.d.mar?.periods||[];if(!ps.length)return null;le
   if(d0(at)==d0(now())&&i<0)i=h>=18?Math.max(0,ps.findIndex(x=>/night|evening/i.test(x.name))):0;else if(h<6)i=i>0?i-1:i<0?-1:0;return i<0?null:ps[i];}
 function gust(){
   const a=ahead().slice(0,36);if(!a.length)return '<section class="gust" style="background:#f7d64a;min-height:80vh"><div class="wrap"><h1>No hourly data right now</h1><p>Use Refresh, or open Windy from the bar above.</p></div></section>';
-  S.pick=Math.min(S.pick,a.length-1);const s=a[S.pick],m=s.main,mx=Math.max(50,...a.flatMap(x=>Object.values(x.v).map(v=>v.g))),g=m.g,of=official(s.at),w=warnings();
+  S.pick=Math.min(S.pick,a.length-1);const s=a[S.pick],m=s.main,mx=Math.max(50,...a.map(x=>x.main.g)),g=m.g,of=official(s.at),w=warnings();
   const bg=g>=48?'#ff7387':g>=34?'#ff9c4a':g>=25?'#f7d64a':'#6fd3c0';
   return '<section class="gust" style="background:'+bg+'"><div class="wrap"><h2>'+(S.pick?'':'Now, ')+dn(s.at)+' '+hh(s.at)+'</h2><div class="gh"><p class="gn">'+g+'</p><div style="text-align:center"><svg role="img" aria-label="Wind from '+dir(m.d)+'" width="120" height="120" viewBox="0 0 92 92"><circle cx="46" cy="46" r="43" fill="none" stroke="#1a0d14" stroke-width="3"/><path transform="rotate('+m.d+' 46 46)" d="M46 76L28 22L46 33L64 22Z" fill="#1a0d14"/></svg><p style="font-size:22px;font-weight:700">From '+dir(m.d)+'</p></div><div style="font-size:21px;line-height:1.6"><b>knots in gusts</b><br>'+m.w+' kt steady<br>'+(m.r||0).toFixed(1)+' mm rain<br>Feels like '+T(m.a??m.t)+'</div></div>'+
-   '<div class="bars">'+a.map((x,i)=>{const t=Math.max(...Object.values(x.v).map(v=>v.g)),px=v=>Math.round(v/mx*150);return '<button data-i="'+i+'" aria-pressed="'+(i==S.pick)+'" aria-label="'+dn(x.at)+' '+hh(x.at)+', gusts '+x.main.g+' knots"><span>'+x.main.g+'</span><s style="margin-top:'+(t>x.main.g+2?px(t)-px(x.main.g)+3:0)+'px;height:'+px(x.main.g)+'px">'+(t>x.main.g+2?'<u style="bottom:'+(px(t)-3)+'px"></u>':'')+'</s><span>'+(u(x.at).getUTCHours()%12||12)+'</span><span>'+(u(x.at).getUTCHours()%12==0||!i?(u(x.at).getUTCHours()<12?'am':'pm'):'&nbsp;')+'</span></button>'}).join('')+'</div><p class="sm">Pick an hour. Bars: '+esc(s.name)+' gusts in knots. Dotted line: the highest of the three models.</p></div>'+
+   '<div class="bars">'+a.map((x,i)=>{const px=v=>Math.round(v/mx*185);return '<button data-i="'+i+'" aria-pressed="'+(i==S.pick)+'" aria-label="'+dn(x.at)+' '+hh(x.at)+', gusts '+x.main.g+' knots"><span>'+x.main.g+'</span><s style="height:'+px(x.main.g)+'px"></s><span>'+(u(x.at).getUTCHours()%12||12)+'</span><span>'+(u(x.at).getUTCHours()%12==0||!i?(u(x.at).getUTCHours()<12?'am':'pm'):'&nbsp;')+'</span></button>'}).join('')+'</div><p class="sm">Pick an hour. Bars: '+esc(s.name)+' gusts in knots. The Charts tab shows all three models together.</p></div>'+
    '<div class="band"><div class="wrap"><h2>Three models for this hour</h2><div class="mods">'+MODELS.map(([,n])=>'<p>'+n+'<b>'+(s.v[n]?s.v[n].g+' kt':'--')+'</b>'+(s.v[n]?dir(s.v[n].d)+' '+s.v[n].w+' steady':'No data')+'</p>').join('')+'</div>'+
    (of?'<h2>Official marine forecast, '+esc(of.name)+'</h2><p style="margin-top:8px;max-width:75ch">Winds '+esc(of.wind)+'.</p>':'')+'</div></div><div class="wrap foot">'+(w.top?'<h2 style="margin-bottom:12px">'+esc(w.top.name)+': '+esc(w.top.valid)+'</h2>':'')+credit()+'</div></section>';
 }
@@ -167,22 +180,123 @@ function wave(x0,x1,len,ft){const y=142,a=Math.min(ft,26)*2.5;let d='M'+x0+' '+(
 function reef(){
   const f=S.d.mar;if(!f)return '<section class="reef" style="min-height:80vh;padding-top:40px"><div class="wrap"><h1>The marine forecast could not be read</h1><p>Use Refresh, or check weather.bm.</p></div></section>';
   S.day=Math.min(S.day,f.periods.length-1);const s=f.periods[S.day],w=warnings(),r=x=>x?(x[0]==x[1]?x[0]:x[0]+'&ndash;'+x[1])+'<small> ft</small>':'<small>See text</small>',i=s.inn?.[1]||1,o=s.out?.[1]||3;
-  const n=now(),all=S.d.tide||[],at=x=>{const k=all.findIndex(t=>t.at>x);if(k<1)return null;const a=all[k-1],b=all[k],q=(x-a.at)/(b.at-a.at);return a.m+(b.m-a.m)*(1-Math.cos(Math.PI*q))/2;};
-  const X=t=>(t-n)/(24*H)*1000,Y=m=>150-m*90,pts=[];for(let t=n;t<=n+24*H;t+=6e5){const v=at(t);if(v!=null)pts.push(X(t).toFixed(1)+' '+Y(v).toFixed(1));}
-  const lab=all.map((x,k)=>({...x,hi:all[k+1]?x.m>all[k+1].m:true})).filter(x=>x.at>n&&x.at<n+24*H);
   return '<section class="reef"><div class="rt"><div class="wrap"><div class="tabs">'+f.periods.map((x,k)=>'<button data-d="'+k+'" aria-pressed="'+(k==S.day)+'">'+esc(x.name)+'</button>').join('')+'</div>'+
    '<div class="flag '+(w.top?(rank(w.top)<4?'r':'y'):w.sure?'':'r')+'"><strong>'+(w.top?esc(w.top.name):w.sure?'No warnings in force':'Warnings could not be read')+'</strong>'+(w.top?w.list.map(x=>esc(x.name)+': '+esc(x.valid)).join('<br>'):w.sure?'Check again before heading out.':'Check weather.bm before heading out.')+'</div>'+
    '<div class="seas"><p>Inside the reef<br><b>'+r(s.inn)+'</b></p><p>Outside the reef<br><b>'+r(s.out)+'</b></p></div></div></div>'+
    '<svg class="scene" role="img" aria-label="Seas inside and outside the reef, drawn to the same scale" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice"><path d="'+wave(560,1300,118,o)+'V262H560Z" fill="#0b7f97"/><path d="'+wave(120,640,40,i)+'V262H120Z" fill="#35c4bb"/><path d="M0 196L180 206L360 226L500 216L545 180L575 168L610 158L645 172L680 166L715 190L760 216L920 246L1200 258V262H0Z" fill="#053b50"/><path d="M0 138Q60 120 130 138L170 152L196 176L190 208L0 198Z" fill="#f2c9a0"/><path d="M50 138V100L88 78L126 100V142Q90 130 50 138Z" fill="#f08f8a"/><path d="M40 103L88 68L136 103L128 106L88 82L48 106Z" fill="#fff"/><path d="M560 176v-18M560 166l-10-9M606 160v-20M606 150l11-10M650 170v-18M650 160l-10-10M690 176v-16" fill="none" stroke="#ff7a5c" stroke-width="6" stroke-linecap="round"/></svg>'+
    '<div class="wrap" style="padding-top:20px"><h2 style="font-size:28px">'+esc(s.name)+'</h2><p style="max-width:80ch;margin-top:8px;font-size:18px">'+esc(s.text.replace(/\.\.\.\s*/g,'. ').replace(/\.\s*\./g,'.'))+'</p>'+
-   (pts.length>9?'<h2 style="margin-top:28px">Tides at St George&rsquo;s, next 24 hours</h2><svg class="tide" role="img" aria-label="Tide curve" viewBox="0 0 1000 190" preserveAspectRatio="none"><path d="M0 190L'+pts.join('L')+'L1000 190Z" fill="#0b7f97"/></svg><div style="display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:8px">'+lab.map(x=>'<p><b>'+(x.hi?'High':'Low')+'</b> '+tm(x.at)+' '+dn(x.at).slice(0,3)+', '+x.m.toFixed(1)+' m</p>').join('')+'</div><p class="sm">Great Sound: add 10 minutes.'+(f.sst?' Sea surface '+P(f.sst)+'.':'')+'</p>':'')+'<div class="foot">'+credit()+'</div></div></section>';
+   tideChart('tide2')+(f.sst?'<p style="margin-top:14px">Sea surface '+P(f.sst)+'.</p>':'')+'<div class="foot">'+credit()+'</div></div></section>';
 }
-function draw(){const b=problems(),k=$('.bars')?.scrollLeft;$('#bad').hidden=!b.length;$('#bad').innerHTML='<div class="wrap">'+b.map(esc).join(' ')+'</div>';
-  document.body.style.background={home:'#f0a196',gust:'#1a0d14',reef:'#053b50'}[S.tab];$('#m').innerHTML={home,gust,reef}[S.tab]();document.querySelectorAll('[data-tab]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.tab==S.tab));$('#unit').innerHTML=S.f?'Show &deg;C':'Show &deg;F';if(k&&$('.bars'))$('.bars').scrollLeft=k;}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='ref')return load(1);
-  if(b.id=='unit'){S.f=!S.f;try{localStorage.bw=JSON.stringify({f:S.f})}catch(x){}}else if(b.dataset.tab){S.tab=b.dataset.tab;scrollTo(0,0);}else if(b.dataset.i)S.pick=+b.dataset.i;else if(b.dataset.d)S.day=+b.dataset.d;
-  draw();const q=b.dataset.i?'[data-i="'+b.dataset.i+'"]':b.dataset.d?'[data-d="'+b.dataset.d+'"]':'';if(q)$(q)?.focus({preventScroll:true});});
-load();setInterval(()=>load(),3e5);setInterval(()=>{fetch('/ping').catch(()=>{});},45e3);setInterval(()=>{if(!busy&&Object.keys(S.d).length)draw();},6e4);
+// Charts. Each entry in S.ch describes one chart; plot() draws it at the width it is given.
+const C={gust:'#d1431f',wind:'#1b6f9f',temp:'#b8560a',feel:'#7a4fb0',press:'#0f7f7c'};
+const key=(n,c)=>'<span class="k"><i style="background:'+c+'"></i>'+n+'</span>';
+function card(id,title,sub,keys,cfg){S.ch[id]=cfg;return '<figure class="cc"><figcaption><h3>'+title+'</h3><p>'+sub+'</p>'+(keys?'<p class="ks">'+keys+'</p>':'')+'</figcaption><div class="ch" data-c="'+id+'" tabindex="0" role="img" aria-label="'+esc((title+'. '+sub).replace(/<[^>]*>|&\w+;/g,' '))+'. Use the arrow keys to read values."></div></figure>';}
+function ticksY(lo,hi){const st=[.2,.5,1,2,5,10,20,50,100].find(s=>(hi-lo)/s<=5.01)||200,a=[];for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+1e-9;v+=st)a.push(+v.toFixed(2));return a;}
+function plot(el){
+  const c=S.ch[el.dataset.c];if(!c)return;const W=Math.max(260,el.clientWidth),Ht=c.h||290,L=46,R=16,T0=26,B=36,pw=W-L-R,ph=Ht-T0-B;
+  const X=t=>L+(t-c.from)/(c.to-c.from)*pw,Y=v=>T0+ph-(v-c.lo)/(c.hi-c.lo)*ph,n1=v=>v.toFixed(1);
+  const line=p=>p.map((q,i)=>(i?'L':'M')+n1(X(q[0]))+' '+n1(Y(q[1]))).join('');let s='';
+  ticksY(c.lo,c.hi).forEach(v=>{s+='<path d="M'+L+' '+n1(Y(v))+'H'+(W-R)+'" stroke="'+(v==c.lo?'#8d8683':'#e4dfdc')+'"/><text x="'+(L-8)+'" y="'+n1(Y(v)+5)+'" text-anchor="end">'+v+'</text>';});
+  const hrs=(c.to-c.from)/H,st=[1,2,3,6,12,24].find(q=>pw/(hrs/q)>=54)||24;
+  for(let t=Math.ceil(c.from/(st*H))*st*H;t<=c.to;t+=st*H){const x=X(t),mid=u(t).getUTCHours()==0;s+='<path d="M'+n1(x)+' '+(T0+ph)+'v6" stroke="#8d8683"/>'+(mid?'<path d="M'+n1(x)+' '+T0+'v'+ph+'" stroke="#cfc8c4"/>':'');
+    if(x>L+6&&x<W-R-8||!mid)s+='<text x="'+n1(Math.min(W-24,Math.max(24,x)))+'" y="'+(T0+ph+24)+'" text-anchor="middle"'+(mid?' font-weight="700"':'')+'>'+(mid?dn(t).slice(0,3)+(hrs>60?' '+u(t).getUTCDate():''):hh(t))+'</text>';}
+  if(c.band)s+='<path d="'+line(c.band.map(b=>[b[0],b[2]]))+line([...c.band].reverse().map(b=>[b[0],b[1]])).replace('M','L')+'Z" fill="'+c.bandColor+'" opacity=".18"/>';
+  (c.bars||[]).forEach(b=>{const w=Math.max(3,Math.min(24,X(b.to)-X(b.at)-3)),x=(X(b.at)+X(b.to)-w)/2,h=Y(c.lo)-Y(b.v),r=Math.min(4,w/2,h);if(h>.4)s+='<path d="M'+n1(x)+' '+n1(Y(c.lo))+'v'+n1(-(h-r))+'q0 '+-r+' '+r+' '+-r+'h'+n1(w-2*r)+'q'+r+' 0 '+r+' '+r+'v'+n1(h-r)+'Z" fill="'+c.color+'"/>';});
+  (c.refs||[]).forEach(r=>{s+='<path d="M'+L+' '+n1(Y(r[0]))+'H'+(W-R)+'" stroke="#5f5552" stroke-width="1.5" stroke-dasharray="6 4"/>';});
+  (c.series||[]).forEach(q=>{if(q.area)s+='<path d="'+line(q.p)+'V'+(T0+ph)+'H'+n1(X(q.p[0][0]))+'Z" fill="'+q.color+'" opacity=".14"/>';s+='<path d="'+line(q.p)+'" fill="none" stroke="'+q.color+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';});
+  // Put each limit's name at whichever end of its line is clearest of the data.
+  (c.refs||[]).forEach(r=>{const w=r[1].length*7.6,gap=(x,y)=>Math.min(99,...(c.series||[]).flatMap(q=>q.p.filter(v=>X(v[0])>x-12&&X(v[0])<x+w+12).map(v=>Math.abs(Y(v[1])-y)))),
+    best=[[W-R-w,-11],[L+4,-11],[W-R-w,13],[L+4,13]].map(o=>[o[0],Y(r[0])+o[1]]).map(o=>[...o,gap(...o)]).reduce((m,o)=>o[2]>m[2]+2?o:m);s+='<text class="hl" x="'+n1(best[0])+'" y="'+n1(best[1]+5)+'">'+r[1]+'</text>';});
+  (c.marks||[]).filter(m=>m[0]>=c.from&&m[0]<=c.to).forEach(m=>{const x=X(m[0]),y=Y(m[1]),tw=String(m[2]).length*4.2;if(m[3])s+='<circle cx="'+n1(x)+'" cy="'+n1(y)+'" r="5.5" fill="'+m[3]+'" stroke="#fff" stroke-width="2"/>';s+='<text class="hl big1" x="'+n1(Math.min(W-R-tw,Math.max(L+tw,x)))+'" y="'+n1(m[4]===true?y+24:y-12-(m[4]||0))+'" text-anchor="middle">'+m[2]+'</text>';});
+  el.innerHTML='<svg width="'+W+'" height="'+Ht+'" viewBox="0 0 '+W+' '+Ht+'" aria-hidden="true">'+s+'<path class="xh" d="M0 '+T0+'v'+ph+'" stroke="#3a1512" stroke-width="1.5" visibility="hidden"/></svg><div class="tip" hidden></div>';
+  el._show=i=>{i=Math.max(0,Math.min(c.xs.length-1,i));el._i=i;const x=X(c.xs[i]),xh=el.querySelector('.xh'),tp=el.querySelector('.tip');xh.setAttribute('transform','translate('+n1(x)+' 0)');xh.setAttribute('visibility','visible');tp.innerHTML='<b>'+dn(c.xs[i]).slice(0,3)+' '+tm(c.xs[i])+'</b>'+c.tip(i);tp.hidden=false;tp.style.left=Math.max(0,Math.min(W-tp.offsetWidth,x>W/2?x-tp.offsetWidth-12:x+12))+'px';};
+  el._near=px=>{const t=c.from+(px-L)/pw*(c.to-c.from);let k=0;c.xs.forEach((v,i)=>{if(Math.abs(v-t)<Math.abs(c.xs[k]-t))k=i;});return k;};
+  el._hide=()=>{const xh=el.querySelector('.xh');if(xh){xh.setAttribute('visibility','hidden');el.querySelector('.tip').hidden=true;}};
+}
+const plots=()=>document.querySelectorAll('.ch').forEach(plot);
+const chAt=e=>e.target.closest&&e.target.closest('.ch');
+document.addEventListener('pointermove',e=>{const el=chAt(e);document.querySelectorAll('.ch').forEach(o=>{if(o!=el&&o!=document.activeElement)o._hide?.();});if(el&&el._show)el._show(el._near(e.clientX-el.getBoundingClientRect().left));});
+document.addEventListener('pointerdown',e=>{const el=chAt(e);if(el&&el._show)el._show(el._near(e.clientX-el.getBoundingClientRect().left));});
+document.addEventListener('focusout',e=>chAt(e)?._hide?.());
+document.addEventListener('keydown',e=>{const el=chAt(e);if(!el||!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();el._show((el._i??-1)+(e.key=='ArrowRight'?1:-1));});
+let rw;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(plots,120);});
+
+const when=x=>hh(x)+(d0(x)==d0(now())?' today':' '+dn(x));
+const row=(n,v,c)=>'<span>'+(c?'<i style="background:'+c+'"></i>':'')+n+' <b>'+v+'</b></span>';
+function windChart(hours){
+  const a=ahead().slice(0,hours+1);if(a.length<3)return '';const rg=a.map(x=>{const v=Object.values(x.v).map(q=>q.g);return [x.at,Math.min(...v),Math.max(...v)];});
+  const pk=a.reduce((m,x)=>x.main.g>m.main.g?x:m),top=Math.max(...rg.map(r=>r[2])),hi=Math.max(30,Math.ceil((top+4)/10)*10);
+  return card('wind','Gusts peak near '+pk.main.g+' kt at '+when(pk.at),'Forecast in knots, '+esc(a[0].name)+' model',key('Gusts',C.gust)+key('Steady wind',C.wind)+'<span class="k"><i class="bnd"></i>Gusts across all three models</span>',
+   {from:a[0].at,to:a[a.length-1].at,lo:0,hi,h:330,xs:a.map(x=>x.at),band:rg,bandColor:C.gust,refs:[[34,'Gale force 34 kt'],[64,'Hurricane force 64 kt']].filter(r=>top>=r[0]-6&&r[0]<hi),
+    series:[{p:a.map(x=>[x.at,x.main.w]),color:C.wind},{p:a.map(x=>[x.at,x.main.g]),color:C.gust}],marks:[[pk.at,pk.main.g,pk.main.g+' kt',C.gust]],
+    tip:i=>row('Gusts',a[i].main.g+' kt',C.gust)+row('Steady','from '+dir(a[i].main.d)+' '+a[i].main.w+' kt',C.wind)+MODELS.filter(([,n])=>a[i].v[n]&&n!=a[i].name).map(([,n])=>row(n+' gusts',a[i].v[n].g+' kt')).join('')});
+}
+function tempChart(a){
+  const f=v=>S.f?v*9/5+32:v,t=a.map(x=>f(x.main.t)),g=a.map(x=>f(x.main.a??x.main.t)),lo=Math.min(...t),hi=Math.max(...t),st=S.f?5:2,mi=Math.min(lo,...g),ma=Math.max(hi,...g);
+  return card('temp',Math.round(lo)==Math.round(hi)?'Steady near '+Math.round(hi)+'&deg;':'Between '+Math.round(lo)+'&deg; and '+Math.round(hi)+'&deg;','Forecast temperature in &deg;'+(S.f?'F':'C')+', '+esc(a[0].name)+' model',key('Temperature',C.temp)+key('Feels like',C.feel),
+   {from:a[0].at,to:a[a.length-1].at,lo:Math.floor((mi-st/2)/st)*st,hi:Math.ceil((ma+st)/st)*st,xs:a.map(x=>x.at),series:[{p:a.map((x,i)=>[x.at,g[i]]),color:C.feel},{p:a.map((x,i)=>[x.at,t[i]]),color:C.temp}],
+    marks:[[a[t.indexOf(hi)].at,hi,Math.round(hi)+'\u00b0',C.temp]],tip:i=>row('Temperature',Math.round(t[i])+'&deg;',C.temp)+row('Feels like',Math.round(g[i])+'&deg;',C.feel)});
+}
+function rainChart(a,g){
+  const b=[];for(let i=0;i+g<a.length;i+=g)b.push({at:a[i].at,to:a[i].at+g*H,v:a.slice(i+1,i+1+g).reduce((s,x)=>s+(x.main.r||0),0)});
+  const mx=b.reduce((m,x)=>x.v>m.v?x:m,b[0]),sum=b.reduce((s,x)=>s+x.v,0),hi=Math.max(2,Math.ceil(mx.v*1.2));
+  return card('rain',sum<.5?'Little or no rain expected':'Heaviest rain '+hh(mx.at)+' to '+when(mx.to),(sum<.5?'':'About '+Math.round(sum)+' mm in all. ')+'Forecast mm '+(g==1?'each hour':'every '+g+' hours')+', '+esc(a[0].name)+' model','',
+   {from:a[0].at,to:a[a.length-1].at,lo:0,hi,bars:b,color:C.wind,xs:b.map(x=>x.at+g*H/2),marks:sum<.5?[]:[[mx.at+g*H/2,mx.v,mx.v.toFixed(1)+' mm','']],tip:i=>row(hh(b[i].at)+' to '+hh(b[i].to),b[i].v.toFixed(1)+' mm',C.wind)});
+}
+function pressChart(){
+  const a=(S.d.obs?.rows||[]).filter(r=>r.mb).reverse();if(a.length<3)return '';const v=a.map(r=>r.mb),d=v[v.length-1]-v[0],mi=Math.min(...v),ma=Math.max(...v),last=a[a.length-1];
+  return card('press',d<-1?'Pressure has fallen '+-d+' mb':d>1?'Pressure has risen '+d+' mb':'Pressure is steady','Measured at the airport over the last 24 hours, in millibars. A fast fall means a storm is closing in.','',
+   {from:a[0].at,to:last.at,lo:Math.floor((mi-4)/5)*5,hi:Math.ceil((ma+2)/5)*5,xs:a.map(r=>r.at),series:[{p:a.map(r=>[r.at,r.mb]),color:C.press}],marks:[[last.at,last.mb,last.mb+' mb',C.press,d<0]],tip:i=>row('Pressure',a[i].mb+' mb',C.press)});
+}
+function measuredWind(){
+  const a=[...(S.d.obs?.rows||[])].reverse();if(a.length<3)return '';const g=a.filter(r=>r.gust),top=a.reduce((m,r)=>Math.max(r.kt,r.gust)>Math.max(m.kt,m.gust)?r:m),tv=Math.max(top.kt,top.gust),hi=Math.max(20,Math.ceil((tv+3)/10)*10);
+  return card('meas','Strongest so far: '+tv+' kt at '+tm(top.at),'Measured at the airport over the last 24 hours, in knots',g.length?key('Steady wind',C.wind)+key('Gusts',C.gust):'',
+   {from:a[0].at,to:a[a.length-1].at,lo:0,hi,xs:a.map(r=>r.at),series:[{p:a.map(r=>[r.at,r.kt]),color:C.wind}],marks:[...g.filter(r=>r!=top).map(r=>[r.at,r.gust,'',C.gust]),[top.at,tv,tv+' kt',top.gust>=top.kt?C.gust:C.wind]],tip:i=>row('Wind',(a[i].dir=='Calm'?'Calm':esc(a[i].dir)+' '+a[i].kt+' kt'),C.wind)+(a[i].gust?row('Gusts',a[i].gust+' kt',C.gust):'')});
+}
+function tideChart(id){
+  const all=S.d.tide||[],n=now(),to=n+30*H,at=x=>{const k=all.findIndex(t=>t.at>x);if(k<1)return null;const a=all[k-1],b=all[k],q=(x-a.at)/(b.at-a.at);return a.m+(b.m-a.m)*(1-Math.cos(Math.PI*q))/2;};
+  const p=[];for(let t=n;t<=to;t+=10*6e4){const v=at(t);if(v!=null)p.push([t,v]);}if(p.length<12)return '';
+  const hl=all.map((x,k)=>({...x,hi:all[k+1]?x.m>all[k+1].m:x.m>(all[k-1]?.m??9)})).filter(x=>x.at>n&&x.at<p[p.length-1][0]),nx=hl[0],f=m=>m.toFixed(1)+' m';
+  return card(id,nx?'Next: '+(nx.hi?'high':'low')+' tide at '+tm(nx.at)+(d0(nx.at)==d0(n)?'':' '+dn(nx.at)):'Tides','Predicted height in metres at St George&rsquo;s. For the Great Sound, add 10 minutes.','',
+   {from:n,to:p[p.length-1][0],lo:0,hi:Math.ceil((Math.max(...p.map(q=>q[1]))+.25)*5)/5,xs:p.map(q=>q[0]),series:[{p,color:C.wind,area:1}],marks:hl.map(x=>[x.at,x.m,tm(x.at),C.wind,x.hi?0:x.m>.35?true:12]),tip:i=>row('Height',f(p[i][1]),C.wind)});
+}
+// Official daily ranges as plain bars with both numbers written on them.
+function ranges(title,sub,rows,lo,hi,color,unit){const w=v=>(v-lo)/(hi-lo)*100;return '<figure class="cc"><figcaption><h3>'+title+'</h3><p>'+sub+'</p></figcaption><div class="rg">'+rows.map(r=>'<div class="rn">'+r.n+'</div><div class="rt2"><em>'+r.a+unit+'</em><div class="tr"><i style="left:'+w(r.a)+'%;width:'+Math.max(1.5,w(r.b)-w(r.a))+'%;background:'+color+'"></i></div><em>'+r.b+unit+'</em></div>').join('')+'</div></figure>';}
+function charts(){
+  const a=ahead().slice(0,S.range+1),g=S.range<=24?1:S.range<=48?3:6;let top='',side='';
+  if(a.length>3)top=windChart(S.range)+'<div class="cg">'+tempChart(a)+rainChart(a,g)+'</div>';
+  const days=(S.d.pub?.periods||[]).filter(p=>p.hi&&p.lo),sea=(S.d.mar?.periods||[]).filter(p=>p.out),ix=S.f?1:0;
+  if(sea.length){const mx=Math.max(...sea.map(p=>p.out[1])),b=sea.reduce((m,p)=>p.out[1]>m.out[1]?p:m);side+=ranges('Roughest outside: '+esc(b.name)+', up to '+mx+' ft','Official forecast wave height, lowest to highest, in feet',sea.flatMap(p=>[{n:'<b>'+esc(p.name)+'</b><span>Outside</span>',a:p.out[0],b:p.out[1]}].concat(p.inn?[{n:'<span>Inside</span>',a:p.inn[0],b:p.inn[1]}]:[])),0,mx,C.wind,' ft');}
+  if(days.length){const lo=Math.min(...days.map(p=>p.lo[ix])),hi=Math.max(...days.map(p=>p.hi[ix])),b=days.reduce((m,p)=>p.hi[ix]>m.hi[ix]?p:m);side+=ranges('Warmest day: '+esc(b.name)+', '+b.hi[ix]+'&deg;','Official forecast, overnight low to daytime high, in &deg;'+(S.f?'F':'C'),days.map(p=>({n:'<b>'+esc(p.name)+'</b>',a:p.lo[ix],b:p.hi[ix]})),lo-2,hi,C.temp,'&deg;');}
+  const tb=[];for(let i=0;i<a.length;i+=g){const q=a.slice(i,i+g),m=q[0].main,al=q.flatMap(x=>Object.values(x.v).map(v=>v.g));tb.push('<tr><th scope="row">'+dn(q[0].at).slice(0,3)+' '+hh(q[0].at)+'</th><td>'+T(m.t)+'</td><td>'+Math.max(...q.map(x=>x.main.g))+'</td><td>'+Math.min(...al)+' to '+Math.max(...al)+'</td><td>'+dir(m.d)+' '+m.w+'</td></tr>');}
+  return '<section class="charts"><div class="wrap"><div class="rb" role="group" aria-label="Forecast length">'+[[24,'24 hours'],[48,'2 days'],[120,'5 days']].map(([h,n])=>'<button data-r="'+h+'" aria-pressed="'+(S.range==h)+'">'+n+'</button>').join('')+'</div>'+
+   (top||'<p>The hourly forecast could not be read. Use Refresh.</p>')+'<h2>Measured at the airport</h2><div class="cg">'+(measuredWind()+pressChart()||'<p>No recent readings.</p>')+'</div><h2>Official daily forecast and tides</h2><div class="cg">'+side+'</div>'+tideChart('tide')+
+   (tb.length?'<details id="tbl"'+(S.tbl?' open':'')+'><summary>Show the hourly forecast as a table</summary><div class="sc"><table><thead><tr><th>From</th><th>Temp</th><th>Top gust, kt</th><th>All models, kt</th><th>Steady, kt</th></tr></thead><tbody>'+tb.join('')+'</tbody></table></div></details>':'')+
+   '<div class="foot">'+credit()+'</div></div></section>';
+}
+
+function draw(){S.ch={};const b=problems(),k=$('.bars')?.scrollLeft;$('#bad').hidden=!b.length;$('#bad').innerHTML='<div class="wrap">'+b.map(esc).join(' ')+'</div>';
+  document.body.style.background={home:'#f0a196',charts:'#f0a196',gust:'#1a0d14',reef:'#053b50'}[S.tab];$('#m').innerHTML={home,charts,gust,reef}[S.tab]();plots();$('#tbl')?.addEventListener('toggle',e=>S.tbl=e.target.open);document.querySelectorAll('[data-tab]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.tab==S.tab));$('#unit').innerHTML=S.f?'Show &deg;C':'Show &deg;F';if(k&&$('.bars'))$('.bars').scrollLeft=k;}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='ref')return load(1);if(b.id=='upd')return update();
+  if(b.id=='unit'){S.f=!S.f;try{localStorage.bw=JSON.stringify({f:S.f})}catch(x){}}else if(b.dataset.tab){S.tab=b.dataset.tab;scrollTo(0,0);}else if(b.dataset.r)S.range=+b.dataset.r;else if(b.dataset.i)S.pick=+b.dataset.i;else if(b.dataset.d)S.day=+b.dataset.d;
+  draw();const q=b.dataset.r?'[data-r="'+b.dataset.r+'"]':b.dataset.i?'[data-i="'+b.dataset.i+'"]':b.dataset.d?'[data-d="'+b.dataset.d+'"]':'';if(q)$(q)?.focus({preventScroll:true});});
+// Updates: the host compares this version with the one on GitHub, builds it, then this page reloads into it.
+let up={},working=false;
+function say(t,n){$('#upd').textContent=t;$('#upd').classList.toggle('new',!!n);}
+function notice(t){S.note=t;draw();}
+async function version(force){try{const v=await (await fetch('/version'+(force?'?force=1':''))).json();
+  if(v.version!=VER){let r;try{r=sessionStorage.bwr;sessionStorage.bwr=v.version;}catch(e){r=v.version;}if(r!=v.version)location.reload();}
+  up=v;if(!working)say(v.newer?'Update to '+v.latest:'Check for updates',v.newer);return v;}catch(e){return null;}}
+async function update(){
+  if(working)return;working=true;
+  if(!up.newer){say('Checking...');const v=await version(true);working=false;
+    if(v&&v.newer)say('Update to '+v.latest,true);else{say(v&&!v.err?'Up to date ('+VER+')':'Could not check');setTimeout(()=>{if(!working&&!up.newer)say('Check for updates');},6000);}return;}
+  const want=up.latest;say('Updating...',true);let r;try{r=await (await fetch('/update',{method:'POST',headers:{'X-Bermuda-Weather':'1'}})).json();}catch(e){r={err:'the app did not answer'};}
+  if(!r.ok){working=false;say('Update to '+want,true);return notice('The update did not install: '+r.err+' Your current version is unchanged.');}
+  for(let i=0;i<60;i++){await new Promise(z=>setTimeout(z,1000));try{const v=await (await fetch('/version')).json();if(v.version==want)return location.reload();}catch(e){}}
+  working=false;say('Update to '+want,true);notice('The update is taking longer than expected. Close Bermuda Weather and open it again.');
+}
+load();version();setInterval(()=>load(),3e5);setInterval(()=>version(),45e3);setInterval(()=>{if(!busy&&Object.keys(S.d).length&&!document.querySelector('.ch:hover,.ch:focus'))draw();},6e4);
 addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 </script></body></html>
 '@
@@ -207,6 +321,96 @@ static class Host
     static readonly Dictionary<string, object> Locks = new Dictionary<string, object>();
     static long lastHit = DateTime.UtcNow.Ticks;
 
+    const string AppVersion = "1.1.0";
+    const string UpdateUrl = "https://raw.githubusercontent.com/unknownleaves/bermuda-weather/main/install.ps1";
+    static readonly object UpdateGate = new object();
+    static string updateText, latest = AppVersion, updateError = "";
+    static DateTime updateChecked = DateTime.MinValue;
+    static volatile bool restart;
+
+    // The version and the app itself come from one file, so they can never be mismatched.
+    static string VersionInfo(bool force)
+    {
+        lock (UpdateGate)
+        {
+            if (DateTime.UtcNow - updateChecked > (force ? TimeSpan.FromSeconds(10) : TimeSpan.FromHours(3)))
+            {
+                updateChecked = DateTime.UtcNow;
+                try
+                {
+                    string text = Download(UpdateUrl).Replace("\r\n", "\n");
+                    Match m = Regex.Match(text, @"^# Version: (\d+\.\d+\.\d+)$", RegexOptions.Multiline);
+                    if (!m.Success) throw new Exception("the update file was not recognised");
+                    updateText = text;
+                    latest = m.Groups[1].Value;
+                    updateError = "";
+                }
+                catch (Exception e) { updateError = e.Message; }
+            }
+            bool newer = new Version(latest) > new Version(AppVersion);
+            return "{\"version\":" + Js(AppVersion) + ",\"latest\":" + Js(latest) + ",\"newer\":" + (newer ? "true" : "false") + ",\"err\":" + Js(updateError) + "}";
+        }
+    }
+
+    static string Part(string text, string name)
+    {
+        string open = "$" + name + " = @'\n";
+        int a = text.IndexOf(open, StringComparison.Ordinal);
+        int b = a < 0 ? -1 : text.IndexOf("\n'@", a + open.Length, StringComparison.Ordinal);
+        if (b < 0) throw new Exception("the update is incomplete");
+        return text.Substring(a + open.Length, b - a - open.Length);
+    }
+
+    // Builds the new version beside the running one, and only swaps it in once it has built.
+    static string Update()
+    {
+        lock (UpdateGate)
+        {
+            try
+            {
+                if (restart) return "{\"ok\":true}";
+                if (updateText == null || new Version(latest) <= new Version(AppVersion)) throw new Exception("there is no newer version");
+                string page = Part(updateText, "page"), code = Part(updateText, "code");
+                byte[] icon = Convert.FromBase64String(Part(updateText, "icon"));
+                string work = Path.Combine(Dir, "update");
+                Directory.CreateDirectory(work);
+                string cs = Path.Combine(work, "Host.cs"), ico = Path.Combine(work, "icon.ico"), built = Path.Combine(work, "BermudaWeather.exe");
+                File.WriteAllText(cs, code, new UTF8Encoding(false));
+                File.WriteAllBytes(ico, icon);
+                if (File.Exists(built)) File.Delete(built);
+                ProcessStartInfo p = new ProcessStartInfo(Path.Combine(System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory(), "csc.exe"));
+                p.Arguments = "/nologo /target:winexe /optimize+ \"/out:" + built + "\" \"/win32icon:" + ico + "\" /r:System.dll /r:System.Core.dll /r:System.Windows.Forms.dll \"" + cs + "\"";
+                p.UseShellExecute = false;
+                p.CreateNoWindow = true;
+                p.RedirectStandardOutput = true;
+                using (Process c = Process.Start(p))
+                {
+                    string said = c.StandardOutput.ReadToEnd();
+                    c.WaitForExit();
+                    if (c.ExitCode != 0 || !File.Exists(built)) throw new Exception("the new version could not be built. " + said);
+                }
+                string exe = Application.ExecutablePath, old = exe + ".old";
+                if (File.Exists(old)) File.Delete(old);
+                File.Move(exe, old);
+                try { File.Move(built, exe); }
+                catch (Exception) { File.Move(old, exe); throw; }
+                File.WriteAllText(Path.Combine(Dir, "app.html"), page, new UTF8Encoding(false));
+                try
+                {
+                    int at = BitConverter.ToInt32(icon, 6 + 16 * (BitConverter.ToUInt16(icon, 4) - 1) + 12);
+                    byte[] png = new byte[icon.Length - at];
+                    Array.Copy(icon, at, png, 0, png.Length);
+                    File.WriteAllBytes(Path.Combine(Dir, "icon.ico"), icon);
+                    File.WriteAllBytes(Path.Combine(Dir, "icon.png"), png);
+                }
+                catch (IOException) { }
+                restart = true;
+                return "{\"ok\":true}";
+            }
+            catch (Exception e) { return "{\"err\":" + Js(e.Message) + "}"; }
+        }
+    }
+
     static string UrlFor(string id, string query)
     {
         string bws = "https://www.weather.bm/";
@@ -214,7 +418,7 @@ static class Host
         if (id == "pub") return bws + "forecastPublicExtended.asp";
         if (id == "mar") return bws + "forecastmarineextended.asp";
         if (id == "warn") return bws + "currentwarnings.asp";
-        if (id == "model") return "https://api.open-meteo.com/v1/forecast?latitude=32.364&longitude=-64.678&hourly=temperature_2m,apparent_temperature,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m&models=ecmwf_ifs025,gfs_seamless,icon_seamless&wind_speed_unit=kn&timezone=Atlantic%2FBermuda&forecast_days=3";
+        if (id == "model") return "https://api.open-meteo.com/v1/forecast?latitude=32.364&longitude=-64.678&hourly=temperature_2m,apparent_temperature,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m&models=ecmwf_ifs025,gfs_seamless,icon_seamless&wind_speed_unit=kn&timezone=Atlantic%2FBermuda&forecast_days=6";
         Match m = Regex.Match(query, @"^y=(20\d\d)&m=(1[0-2]|[1-9])$");
         if (!m.Success) return null;
         string ym = "?Month=" + m.Groups[2].Value + "&Year=" + m.Groups[1].Value;
@@ -300,9 +504,14 @@ static class Host
                 string first = rd.ReadLine();
                 if (first == null) return;
                 string line;
-                while ((line = rd.ReadLine()) != null && line.Length > 0) { }
+                bool fromApp = false, local = false;
+                while ((line = rd.ReadLine()) != null && line.Length > 0)
+                {
+                    if (line.StartsWith("X-Bermuda-Weather:", StringComparison.OrdinalIgnoreCase)) fromApp = true;
+                    if (line.StartsWith("Host: 127.0.0.1:", StringComparison.OrdinalIgnoreCase)) local = true;
+                }
                 string[] q = first.Split(' ');
-                if (q.Length < 2 || q[0] != "GET") return;
+                if (q.Length < 2 || !local || (q[0] != "GET" && q[0] != "POST")) return;
                 Interlocked.Exchange(ref lastHit, DateTime.UtcNow.Ticks);
                 string path = q[1], query = "";
                 int i = path.IndexOf('?');
@@ -312,6 +521,13 @@ static class Host
                 if (path == "/") { type = "text/html; charset=utf-8"; body = File.ReadAllBytes(Path.Combine(Dir, "app.html")); }
                 else if (path == "/icon.png") { type = "image/png"; body = File.ReadAllBytes(Path.Combine(Dir, "icon.png")); }
                 else if (path.StartsWith("/src/")) { type = "application/json"; body = Encoding.ASCII.GetBytes(Source(path.Substring(5), query)); }
+                else if (path == "/version") { type = "application/json"; body = Encoding.ASCII.GetBytes(VersionInfo(query == "force=1")); }
+                else if (path == "/update")
+                {
+                    // Only the app's own page can send this header, so a website cannot trigger an update.
+                    if (q[0] == "POST" && fromApp) { type = "application/json"; body = Encoding.ASCII.GetBytes(Update()); }
+                    else status = "403 Forbidden";
+                }
                 else if (path != "/ping") status = "404 Not Found";
                 byte[] head = Encoding.ASCII.GetBytes("HTTP/1.1 " + status + "\r\nContent-Type: " + type + "\r\nContent-Length: " + body.Length + "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n");
                 s.Write(head, 0, head.Length);
@@ -348,6 +564,17 @@ static class Host
 
     static bool Busy(Process p) { try { return p != null && !p.HasExited; } catch (Exception) { return false; } }
 
+    // After an update the app window stays open, so the new version picks up the same window.
+    static Process OldWindow()
+    {
+        try
+        {
+            Process p = Process.GetProcessById(int.Parse(File.ReadAllText(Path.Combine(Dir, "window.txt"))));
+            return p.ProcessName == "msedge" || p.ProcessName == "chrome" ? p : null;
+        }
+        catch (Exception) { return null; }
+    }
+
     [STAThread]
     static int Main(string[] args)
     {
@@ -371,27 +598,47 @@ static class Host
         string browser = FindBrowser();
         if (browser == null) { MessageBox.Show("Bermuda Weather needs Microsoft Edge or Google Chrome.", "Bermuda Weather"); return 1; }
         string portFile = Path.Combine(Dir, "port.txt");
+        bool attach = args.Length == 1 && args[0] == "/attach";
         bool mine;
         using (Mutex m = new Mutex(true, "BermudaWeatherApp", out mine))
         {
             int port;
+            if (!mine && attach)
+            {
+                try { mine = m.WaitOne(20000); }
+                catch (AbandonedMutexException) { mine = true; }
+            }
             if (!mine)
             {
                 if (File.Exists(portFile) && int.TryParse(File.ReadAllText(portFile), out port)) Open(browser, port);
                 return 0;
             }
-            TcpListener l = new TcpListener(IPAddress.Loopback, 0);
+            try { File.Delete(Application.ExecutablePath + ".old"); } catch (Exception) { }
             // A steady port keeps the saved C/F choice between runs.
-            try { l = new TcpListener(IPAddress.Loopback, 47832); l.Start(); }
-            catch (SocketException) { l = new TcpListener(IPAddress.Loopback, 0); l.Start(); }
+            TcpListener l = null;
+            for (int n = 0; l == null && n < 20; n++)
+            {
+                try { TcpListener t = new TcpListener(IPAddress.Loopback, 47832); t.Start(); l = t; }
+                catch (SocketException) { Thread.Sleep(250); }
+            }
+            if (l == null) { l = new TcpListener(IPAddress.Loopback, 0); l.Start(); attach = false; }
             port = ((IPEndPoint)l.LocalEndpoint).Port;
             File.WriteAllText(portFile, port.ToString());
             Thread a = new Thread(delegate() { while (true) { try { ThreadPool.QueueUserWorkItem(Serve, l.AcceptTcpClient()); } catch (Exception) { return; } } });
             a.IsBackground = true;
             a.Start();
-            Process w = Open(browser, port);
-            while (Busy(w) || DateTime.UtcNow.Ticks - Interlocked.Read(ref lastHit) < TimeSpan.FromSeconds(150).Ticks) Thread.Sleep(1000);
+            Process w = attach ? OldWindow() : Open(browser, port);
+            if (!attach) File.WriteAllText(Path.Combine(Dir, "window.txt"), w.Id.ToString());
+            while (!restart && (Busy(w) || DateTime.UtcNow.Ticks - Interlocked.Read(ref lastHit) < TimeSpan.FromSeconds(150).Ticks)) Thread.Sleep(500);
+            if (restart) Thread.Sleep(1000);
             l.Stop();
+            m.ReleaseMutex();
+            if (restart)
+            {
+                ProcessStartInfo p = new ProcessStartInfo(Application.ExecutablePath, "/attach");
+                p.UseShellExecute = false;
+                Process.Start(p);
+            }
         }
         return 0;
     }
@@ -566,6 +813,7 @@ try {
     $csc = @("$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe", "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
     if (-not $csc) { throw 'The .NET Framework 4 compiler that comes with Windows was not found.' }
     Get-Process -Name BermudaWeather -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } | Stop-Process -Force
+    Get-CimInstance Win32_Process -Filter "Name='msedge.exe' OR Name='chrome.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like "*$dir\window*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
     Start-Sleep -Milliseconds 700
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $utf8 = New-Object System.Text.UTF8Encoding $false

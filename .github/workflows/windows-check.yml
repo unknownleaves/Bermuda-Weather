@@ -7,25 +7,41 @@ permissions:
 jobs:
   install:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
-      - name: Install with Windows PowerShell
+      - name: Install an older version, then use the Update button's route
         shell: powershell
         run: |
           # Fetched by address: actions/checkout does not support SHA-256 repositories.
-          irm https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/install.ps1 | iex
+          $script = irm https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/install.ps1
+          $new = [regex]::Match($script, '(?m)^# Version: (\S+)').Groups[1].Value
+          $script.Replace($new, '0.0.1') | iex
           $dir = "$env:LOCALAPPDATA\BermudaWeather"
-          if (-not (Test-Path "$dir\BermudaWeather.exe")) { throw 'The app was not built.' }
-          if (-not (Test-Path "$([Environment]::GetFolderPath('Desktop'))\Bermuda Weather.lnk")) { throw 'No desktop shortcut.' }
-          if (Select-String -Path "$dir\test.txt" -Pattern 'FAILED' -Quiet) { throw 'A weather source failed.' }
-          Start-Sleep 5
-          $page = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:47832/
-          if ($page.Content -notmatch 'Bermuda Weather') { throw 'The app page did not load.' }
-          foreach ($id in 'obs', 'pub', 'mar', 'warn', 'model', 'tide?y=2026&m=12', 'sun?y=2026&m=12') {
-            $r = Invoke-RestMethod "http://127.0.0.1:47832/src/$id"
-            if (-not $r.body -or $r.stale) { throw "No live data for ${id}: $($r.err)" }
-            "$id OK, $($r.body.Length) characters"
+          $app = 'http://127.0.0.1:47832'
+          function Check($expect) {
+            if (-not (Test-Path "$dir\BermudaWeather.exe")) { throw 'The app was not built.' }
+            $page = Invoke-WebRequest -UseBasicParsing "$app/"
+            if ($page.Content -notmatch [regex]::Escape("VER='$expect'")) { throw "The page is not version $expect." }
+            foreach ($id in 'obs', 'pub', 'mar', 'warn', 'model', 'tide?y=2026&m=12', 'sun?y=2026&m=12') {
+              $r = Invoke-RestMethod "$app/src/$id"
+              if (-not $r.body -or $r.stale) { throw "No live data for ${id}: $($r.err)" }
+            }
+            $script:window = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*--app=$app/*" } | Select-Object -First 1
+            if (-not $script:window) { throw 'The app window is not open.' }
+            "Version $expect works, window $($script:window.ProcessId)"
           }
-          $windows = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*--app=http://127.0.0.1:47832/*' }
-          if (-not $windows) { throw 'The app window did not open.' }
-          'App window opened.'
+          if (-not (Test-Path "$([Environment]::GetFolderPath('Desktop'))\Bermuda Weather.lnk")) { throw 'No desktop shortcut.' }
+          Start-Sleep 5
+          Check '0.0.1'
+          $before = $script:window.ProcessId
+          try { Invoke-RestMethod -Method Post "$app/update" | Out-Null; throw 'bad' } catch { if ("$_" -eq 'bad') { throw 'An update was accepted from outside the app.' } }
+          # GitHub can take a few minutes to serve a new file from the main branch.
+          for ($i = 0; $i -lt 40; $i++) { $v = Invoke-RestMethod "$app/version?force=1"; if ($v.latest -eq $new) { break }; Start-Sleep 12 }
+          $v | ConvertTo-Json -Compress
+          if (-not $v.newer -or $v.latest -ne $new) { throw 'The new version was not offered.' }
+          $r = Invoke-RestMethod -Method Post -Headers @{ 'X-Bermuda-Weather' = '1' } "$app/update"
+          if (-not $r.ok) { throw "Update failed: $($r.err)" }
+          for ($i = 0; $i -lt 30; $i++) { Start-Sleep 1; try { if ((Invoke-RestMethod "$app/version").version -eq $new) { break } } catch { } }
+          Check $new
+          if ($script:window.ProcessId -ne $before) { throw 'The window did not stay open through the update.' }
+          'Update button works.'
