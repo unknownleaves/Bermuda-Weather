@@ -1,0 +1,26 @@
+# Bermuda Weather
+
+A Windows desktop app for Bermuda's weather: current readings, warnings, hourly gusts, seas inside and outside the reef, and tides.
+
+![Bermuda Weather icon](icon/icon-256.png)
+
+## Install
+
+Paste this into PowerShell and press Enter. No administrator rights needed.
+
+```powershell
+irm https://raw.githubusercontent.com/unknownleaves/bermuda-weather/main/install.ps1 | iex
+```
+
+It needs Microsoft Edge or Google Chrome. Run the same line again to update.
+
+## Where the numbers come from
+
+- Readings, warnings, forecasts, tides and sun times: [Bermuda Weather Service](https://www.weather.bm)
+- Hourly temperature, rain and wind: ECMWF, GFS and ICON models from [Open-Meteo](https://open-meteo.com) (CC BY 4.0, free for non-commercial use)
+
+This is not an official Bermuda Weather Service app. For safety decisions, go by weather.bm.
+
+## Build
+
+`python build.py` joins the files in `src` and `icon` into `install.ps1`.

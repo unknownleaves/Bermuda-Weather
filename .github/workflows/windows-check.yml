@@ -1,0 +1,31 @@
+name: Windows install check
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install with Windows PowerShell
+        shell: powershell
+        run: |
+          Get-Content -Raw -Encoding UTF8 .\install.ps1 | Invoke-Expression
+          $dir = "$env:LOCALAPPDATA\BermudaWeather"
+          if (-not (Test-Path "$dir\BermudaWeather.exe")) { throw 'The app was not built.' }
+          if (-not (Test-Path "$([Environment]::GetFolderPath('Desktop'))\Bermuda Weather.lnk")) { throw 'No desktop shortcut.' }
+          if (Select-String -Path "$dir\test.txt" -Pattern 'FAILED' -Quiet) { throw 'A weather source failed.' }
+          Start-Sleep 5
+          $page = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:47832/
+          if ($page.Content -notmatch 'Bermuda Weather') { throw 'The app page did not load.' }
+          foreach ($id in 'obs', 'pub', 'mar', 'warn', 'model', 'tide?y=2026&m=12', 'sun?y=2026&m=12') {
+            $r = Invoke-RestMethod "http://127.0.0.1:47832/src/$id"
+            if (-not $r.body -or $r.stale) { throw "No live data for ${id}: $($r.err)" }
+            "$id OK, $($r.body.Length) characters"
+          }
+          $windows = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*--app=http://127.0.0.1:47832/*' }
+          if (-not $windows) { throw 'The app window did not open.' }
+          'App window opened.'

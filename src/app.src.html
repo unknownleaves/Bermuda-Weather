@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Bermuda Weather</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Figtree:wght@400;500;600;700&family=Gabarito:wght@700;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;font:16px/1.4 Figtree,"Segoe UI",sans-serif;background:#05303f}
+h1,h2,p{margin:0}button,a.b{font:600 15px Figtree,"Segoe UI",sans-serif;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+h2{font:700 25px/1.12 Gabarito,"Segoe UI",sans-serif}.wrap{max-width:1120px;margin:0 auto;padding:0 24px;width:100%}
+nav{background:#0e2129;color:#fff;position:sticky;top:0;z-index:5}nav .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:8px}
+nav b{font:700 20px Gabarito,"Segoe UI",sans-serif;margin-right:10px}nav .sp{flex:1}
+nav button,nav a{height:44px;padding:0 15px;border:0;border-radius:8px;background:transparent;color:#fff;display:inline-flex;align-items:center;text-decoration:none}
+nav button:hover,nav a:hover{background:#25414d}nav button[aria-pressed=true]{background:#fff;color:#0e2129}
+#bad{background:#ffe9a8;color:#2c2100}#bad .wrap{padding-block:10px}
+main{min-height:calc(100vh - 60px)}.sm{font-size:14px}.foot{padding-block:22px 28px}
+/* home */
+.sky{color:#fff;position:relative;overflow:hidden;padding-top:26px}.sky>.wrap,.sky .roof{position:relative}.fx{position:absolute;inset:0;width:100%;height:100%}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:end}
+.big{font:800 170px/.84 Gabarito,"Segoe UI",sans-serif;letter-spacing:-6px}.cond{font-size:27px;font-weight:600;margin-top:18px;line-height:1.2}
+.warn{background:#ffd84d;color:#2c2100;border-radius:12px;padding:14px 16px}.warn strong{display:block;font-size:21px}.warn.none{background:#ffffff26;color:#fff}.warn.err{background:#d8301f;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,auto);gap:10px 22px;margin-top:18px}.stats b{display:block;font-size:20px}
+.roof{display:block;width:100%;height:110px;margin-top:22px}
+.wall{background:#f0a196;color:#3a1512;border-top:12px solid #fff;box-shadow:inset 0 5px #cf7a6f;padding-top:30px}
+.hrs{display:grid;grid-template-columns:repeat(8,minmax(84px,1fr));gap:8px;overflow-x:auto;margin:14px 0 8px}
+.hrs div{background:#fff;border-radius:8px;padding:12px 4px;text-align:center;line-height:1.5}.hrs div.hot{background:#3a1512;color:#fff}.hrs b{display:block;font-size:23px}.hrs i{display:block;font-style:normal;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;margin-top:28px;align-items:start}
+.day{background:#23594a;color:#fff;border-radius:6px;padding:12px 16px;display:flex;justify-content:space-between;gap:14px;align-items:center;margin-top:10px}.day b{font-size:18px;display:block}.day span{flex:none;font-size:26px;font-weight:700;white-space:nowrap}.day small{font-size:19px;font-weight:500;margin-left:8px}
+.card{background:#fff;border-radius:6px;padding:16px;margin-top:10px}.card p{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+/* gusts */
+.gust{color:#1a0d14;padding-top:24px}.gh{display:flex;flex-wrap:wrap;gap:20px 60px;align-items:center}.gn{font:800 290px/.78 "Barlow Condensed",Impact,sans-serif;letter-spacing:-8px;padding:20px 8px 14px 0}
+.bars{display:flex;gap:4px;overflow-x:auto;margin:20px 0 6px;padding-bottom:6px}.bars button{flex:1 0 28px;height:250px;padding:0;border:0;background:none;color:inherit;font-size:13px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;align-items:stretch}
+.bars s{display:block;text-decoration:none;border:3px solid #1a0d14;position:relative}.bars [aria-pressed=true] s{background:#1a0d14}.bars u{position:absolute;left:-3px;right:-3px;border-top:3px dotted #1a0d14;text-decoration:none}
+.band{background:#1a0d14;color:#fff;margin-top:20px;padding:24px 0}.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:12px 0 18px}.mods b{display:block;font-size:32px;line-height:1.15}
+/* reef */
+.reef{background:#053b50;color:#fff}.rt{background:#dfe9e6;color:#06303f;padding-top:22px}.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs button{flex:1 1 90px;height:46px;border:2px solid #06303f;border-radius:6px;background:none;color:#06303f}.tabs button[aria-pressed=true]{background:#06303f;color:#fff}
+.flag{border-radius:6px;padding:12px 16px;margin:16px 0;background:#fff}.flag.y{background:#ffd23f}.flag.r{background:#d8301f;color:#fff}.flag strong{font-size:20px;display:block}
+.seas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.seas b{font:700 70px/1 Gabarito,"Segoe UI",sans-serif;letter-spacing:-2px}.seas small{font-size:24px}
+.scene{display:block;width:100%;height:280px;background:#dfe9e6;margin:-1px 0}.tide{display:block;width:100%;height:190px}
+@media(max-width:760px){.wrap{padding-inline:18px}.fx circle{display:none}.hero,.two{grid-template-columns:minmax(0,1fr)}.big{font-size:136px}.stats{grid-template-columns:repeat(2,auto)}.gn{font-size:220px}.seas b{font-size:46px}.mods{gap:8px}nav .sp{display:none}}
+</style></head><body>
+<nav><div class="wrap"><b>Bermuda</b><button data-tab="home">Home</button><button data-tab="gust">Gusts</button><button data-tab="reef">Reef</button><span class="sp"></span>
+<button id="unit"></button><a class="b" href="https://www.windy.com/32.364/-64.678?gust,32.364,-64.678,8" target="_blank" rel="noopener">Open Windy</a><button id="ref">Refresh</button></div></nav>
+<div id="bad" role="status" hidden></div><main id="m"><div class="wrap" style="color:#fff;padding-top:60px"><h1>Reading weather.bm...</h1></div></main>
+<script>
+/*PARSE*/
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let save={};try{save=JSON.parse(localStorage.bw||'{}')}catch(e){}
+const S={tab:'home',f:!!save.f,pick:0,day:0,d:{},err:{},meta:{}};
+const NAMES={obs:'current readings',pub:'the daily forecast',mar:'the marine forecast',warn:'warnings',tide:'tides',sun:'sun times',model:'the hourly models'};
+const DIR=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'],dir=d=>DIR[Math.round(d/22.5)%16];
+const now=()=>wall(Date.now()),u=x=>new Date(x);
+const hh=x=>{const h=u(x).getUTCHours();return (h%12||12)+(h<12?' am':' pm')};
+const tm=x=>{const d=u(x),h=d.getUTCHours();return (h%12||12)+':'+String(d.getUTCMinutes()).padStart(2,'0')+(h<12?' am':' pm')};
+const dn=x=>DAY[u(x).getUTCDay()],d0=x=>Math.floor(x/864e5)*864e5;
+const T=c=>Math.round(S.f?c*9/5+32:c)+'&deg;',P=a=>a[S.f?1:0]+'&deg;';
+async function src(id,q,parse){try{const r=await fetch('/src/'+id+q),j=await r.json();if(!j.body)throw Error(j.err||'no reply');S.d[id]=parse(j.body);S.meta[id]={at:j.at,stale:j.stale};delete S.err[id];}catch(e){S.err[id]=e.message;}}
+async function months(id,p){const n=u(now()),y=n.getUTCFullYear(),m=n.getUTCMonth()+1,a=[[y,m]];if(n.getUTCDate()>25)a.push(m==12?[y+1,1]:[y,m+1]);
+  let all=id=='tide'?[]:{},ok=0;for(const [Y,M] of a){await src(id,'?y='+Y+'&m='+M,h=>{const r=p(h,Y,M);ok++;return r;});if(!S.err[id])all=id=='tide'?all.concat(S.d[id]):Object.assign(all,S.d[id]);}
+  if(ok){S.d[id]=all;delete S.err[id];}}
+let busy=0;
+async function load(force){if(busy)return;busy=1;$('#ref').textContent='Reading...';const q=force?'?force=1':'';
+  await Promise.all([src('obs',q,h=>pObs(h,now())),src('pub',q,h=>pFc(h)),src('mar',q,h=>pFc(h,true)),src('warn',q,pWarn),src('model','',pModel),months('tide',pTide),months('sun',pSun)]);
+  busy=0;$('#ref').textContent='Refresh';draw();}
+const RANK=[/hurricane/i,/storm(?!s)/i,/gale/i,/tornado|thunder|wind|flood/i,/small craft/i];
+const rank=w=>{const i=RANK.findIndex(r=>r.test(w.name));return i<0?9:i};
+function warnings(){const l=[...(S.d.warn||[])];[S.d.pub,S.d.mar].forEach(f=>(f?.warnings||[]).forEach(w=>{if(!l.some(x=>x.name==w.name&&x.valid.toLowerCase()==w.valid.toLowerCase()))l.push(w)}));
+  return {list:l,top:[...l].sort((a,b)=>rank(a)-rank(b))[0],sure:!!S.d.warn&&!S.err.warn&&!S.meta.warn?.stale};}
+const ahead=()=>{const n=now();return (S.d.model||[]).filter(h=>h.at>n-H)};
+function problems(){const out=[],n=now();for(const k in NAMES){if(S.err[k]&&!S.d[k])out.push('Could not read '+NAMES[k]+'.');else if(S.err[k]||S.meta[k]?.stale)out.push('Showing a saved copy of '+NAMES[k]+(S.meta[k]?' from '+tm(wall(S.meta[k].at))+' '+dn(wall(S.meta[k].at)):'')+'.');}
+  if(S.d.obs&&n-S.d.obs.at>2*H)out.push('The airport reading is old: '+tm(S.d.obs.at)+' '+dn(S.d.obs.at)+'.');
+  if(S.d.pub?.issued&&n-S.d.pub.issued>14*H)out.push('The official forecast is old: issued '+S.d.pub.issuedText+'.');
+  if(S.err.warn||S.meta.warn?.stale)out.push('Check weather.bm for current warnings.');return out;}
+function credit(){const p=S.d.pub,m=S.d.mar,o=S.d.obs;return '<p class="sm">Readings, warnings, forecast, tides and sun times: Bermuda Weather Service (weather.bm)'+(p?', forecast issued '+esc(p.issuedText)+(p.next?', next update '+esc(p.next):''):'')+(o?'. Measured '+tm(o.at)+' at L.F. Wade Airport':'')+'. Hourly: ECMWF, GFS and ICON models from Open-Meteo.com (CC BY 4.0). For safety decisions, go by weather.bm.</p>';}
+function home(){
+  const o=S.d.obs,p=S.d.pub,w=warnings(),n=now(),sun=S.d.sun?.[d0(n)],night=sun?n<sun.up||n>sun.down:false,sky=o?.sky||'';
+  const wet=/rain|shower|thunder|drizzle|squall/i.test(sky),fair=/clear|few|partly|sunny|fair/i.test(sky)&&!wet;
+  const bg=wet?'#3d5560':fair?(night?'#1c2f4a':'#1b6f9f'):(night?'#34444d':'#4f6671');
+  let fx='';if(wet){for(let i=0;i<60;i++){const x=(i*83)%1200,y=(i*47)%420;fx+='<path d="M'+x+' '+y+'l-15 36"/>';}fx='<g stroke="#8fa8b2" stroke-width="2" opacity=".5">'+fx+'</g>';}
+  else if(fair)fx='<circle cx="500" cy="120" r="52" fill="'+(night?'#e8edf2':'#ffd84d')+'"/>';
+  fx+='<g fill="#fff" opacity="'+(fair?'.16':'.07')+'"><ellipse cx="230" cy="20" rx="300" ry="70"/><ellipse cx="720" cy="0" rx="380" ry="80"/></g>';
+  const warn=w.top?'<div class="warn"><strong>'+esc(w.top.name)+'</strong>'+w.list.map(x=>(w.list.length>1?'<b>'+esc(x.name)+':</b> ':'')+esc(x.valid)).join('<br>')+(w.sure?'':'<br>From a saved copy. Check weather.bm.')+'</div>'
+    :w.sure?'<div class="warn none"><strong>No warnings in force</strong>'+esc(p?.headline||'')+'</div>':'<div class="warn err"><strong>Warnings could not be read</strong>Check weather.bm before relying on this.</div>';
+  const a=ahead().slice(0,24),bl=[];for(let i=0;i+2<a.length;i+=3){const b=a.slice(i,i+3);bl.push({at:b[0].at,t:b[0].main.t,g:Math.max(...b.map(x=>x.main.g)),r:b.reduce((s,x)=>s+(x.main.r||0),0)});}
+  const mx=Math.max(0,...a.map(x=>x.main.g)),lim=mx>=48?48:34,hot=a.filter(x=>x.main.g>=lim);
+  const title=mx>=34?'Strongest gusts: '+hh(hot[0].at)+(hot.length>1?' to '+hh(hot[hot.length-1].at):'')+(d0(hot[hot.length-1].at)!=d0(n)?' '+dn(hot[hot.length-1].at):''):'Next 24 hours';
+  const ds=(p?.periods||[]).map(x=>'<div class="day"><div><b>'+esc(x.name)+'</b>'+esc(x.sky)+'</div><span>'+(x.hi?P(x.hi):'')+(x.lo?'<small>'+(x.hi?'':'Low ')+P(x.lo)+'</small>':'')+'</span></div>').join('');
+  const all=S.d.tide||[],td=all.map((x,i)=>({...x,hi:all[i+1]?x.m>all[i+1].m:x.m>all[i-1]?.m})).filter(x=>x.at>n).slice(0,4),ns=sun&&n<sun.down?sun:S.d.sun?.[d0(n)+864e5];
+  return '<section class="sky" style="background:'+bg+'"><svg class="fx" aria-hidden="true" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice">'+fx+'</svg><div class="wrap"><div class="hero"><div>'+
+   (o?'<p class="big">'+P([o.c,o.f])+'</p><p class="cond">'+esc(o.sky)+'</p>':'<h1>No current reading</h1>')+'</div><div>'+warn+
+   (o?'<div class="stats"><p>Wind<b>'+(o.dir=='Calm'?'Calm':esc(o.dir)+' '+o.kt+' kt')+'</b>'+(o.gust?'Gusts '+o.gust+' kt':'')+'</p><p>Humidity<b>'+o.rh+'%</b></p><p>Pressure<b>'+(o.mb||'--')+' mb</b>'+(o.trend==null?'':o.trend<0?'Falling, '+o.trend+' in 3 h':o.trend>0?'Rising, +'+o.trend+' in 3 h':'Steady')+'</p><p>UV<b>'+esc(o.uv??'--')+'</b></p></div><p class="sm" style="margin-top:12px">Measured '+tm(o.at)+' at L.F. Wade Airport</p>':'')+'</div></div></div>'+
+   '<svg class="roof" aria-hidden="true" viewBox="0 0 1200 110" preserveAspectRatio="none"><path d="M880 0h70v60h-70z" fill="#fff"/><path d="M870 0h90v10h-90z" fill="#dfe5e6"/><path d="M0 110V100H50V86H100V72H150V58H200V44H250V30H950V44H1000V58H1050V72H1100V86H1150V100H1200V110Z" fill="#fff"/><path d="M200 44H1000M150 58H1050M100 72H1100M50 86H1150M0 100H1200" stroke="#cfd8da" stroke-width="2"/></svg></section>'+
+   '<section class="wall"><div class="wrap">'+(bl.length?'<h2>'+title+'</h2><div class="hrs" tabindex="0">'+bl.map(b=>'<div class="'+(b.g>=lim?'hot':'')+'">'+hh(b.at)+'<b>'+T(b.t)+'</b><i>'+b.g+' kt</i>'+(b.r<.1?'Dry':b.r.toFixed(1)+' mm')+'</div>').join('')+'</div><p class="sm">Temperature, top gust and rain for each 3 hours, '+esc(a[0].name)+' model. See Gusts for the other models.</p>':'')+
+   '<div class="two"><div><h2>Official forecast</h2>'+(p?'<p style="margin-top:10px">'+esc(p.synopsis)+'</p>':'<p style="margin-top:10px">It could not be read. Check weather.bm.</p>')+ds+'</div><div>'+(td.length?'<h2>Next tides</h2><div class="card">'+td.map(x=>'<p><b>'+(x.hi?'High':'Low')+'</b><span>'+dn(x.at).slice(0,3)+' '+tm(x.at)+', '+x.m.toFixed(1)+' m</span></p>').join('')+'</div>':'')+
+   (ns?'<h2 style="margin-top:24px">Sun</h2><div class="card"><p><b>Sunrise</b><span>'+dn(ns.up).slice(0,3)+' '+tm(ns.up)+'</span></p><p><b>Sunset</b><span>'+tm(ns.down)+'</span></p>'+(S.d.mar?.sst?'<p><b>Sea</b><span>'+P(S.d.mar.sst)+'</span></p>':'')+'</div>':'')+'</div></div><div class="foot">'+credit()+'</div></div></section>';
+}
+function official(at){const ps=S.d.mar?.periods||[];if(!ps.length)return null;let i=ps.findIndex(x=>x.name.includes(dn(at)));const h=u(at).getUTCHours();
+  if(d0(at)==d0(now())&&i<0)i=h>=18?Math.max(0,ps.findIndex(x=>/night|evening/i.test(x.name))):0;else if(h<6)i=i>0?i-1:i<0?-1:0;return i<0?null:ps[i];}
+function gust(){
+  const a=ahead().slice(0,36);if(!a.length)return '<section class="gust" style="background:#f7d64a;min-height:80vh"><div class="wrap"><h1>No hourly data right now</h1><p>Use Refresh, or open Windy from the bar above.</p></div></section>';
+  S.pick=Math.min(S.pick,a.length-1);const s=a[S.pick],m=s.main,mx=Math.max(50,...a.flatMap(x=>Object.values(x.v).map(v=>v.g))),g=m.g,of=official(s.at),w=warnings();
+  const bg=g>=48?'#ff7387':g>=34?'#ff9c4a':g>=25?'#f7d64a':'#6fd3c0';
+  return '<section class="gust" style="background:'+bg+'"><div class="wrap"><h2>'+(S.pick?'':'Now, ')+dn(s.at)+' '+hh(s.at)+'</h2><div class="gh"><p class="gn">'+g+'</p><div style="text-align:center"><svg role="img" aria-label="Wind from '+dir(m.d)+'" width="120" height="120" viewBox="0 0 92 92"><circle cx="46" cy="46" r="43" fill="none" stroke="#1a0d14" stroke-width="3"/><path transform="rotate('+m.d+' 46 46)" d="M46 76L28 22L46 33L64 22Z" fill="#1a0d14"/></svg><p style="font-size:22px;font-weight:700">From '+dir(m.d)+'</p></div><div style="font-size:21px;line-height:1.6"><b>knots in gusts</b><br>'+m.w+' kt steady<br>'+(m.r||0).toFixed(1)+' mm rain<br>Feels like '+T(m.a??m.t)+'</div></div>'+
+   '<div class="bars">'+a.map((x,i)=>{const t=Math.max(...Object.values(x.v).map(v=>v.g)),px=v=>Math.round(v/mx*150);return '<button data-i="'+i+'" aria-pressed="'+(i==S.pick)+'" aria-label="'+dn(x.at)+' '+hh(x.at)+', gusts '+x.main.g+' knots"><span>'+x.main.g+'</span><s style="margin-top:'+(t>x.main.g+2?px(t)-px(x.main.g)+3:0)+'px;height:'+px(x.main.g)+'px">'+(t>x.main.g+2?'<u style="bottom:'+(px(t)-3)+'px"></u>':'')+'</s><span>'+(u(x.at).getUTCHours()%12||12)+'</span><span>'+(u(x.at).getUTCHours()%12==0||!i?(u(x.at).getUTCHours()<12?'am':'pm'):'&nbsp;')+'</span></button>'}).join('')+'</div><p class="sm">Pick an hour. Bars: '+esc(s.name)+' gusts in knots. Dotted line: the highest of the three models.</p></div>'+
+   '<div class="band"><div class="wrap"><h2>Three models for this hour</h2><div class="mods">'+MODELS.map(([,n])=>'<p>'+n+'<b>'+(s.v[n]?s.v[n].g+' kt':'--')+'</b>'+(s.v[n]?dir(s.v[n].d)+' '+s.v[n].w+' steady':'No data')+'</p>').join('')+'</div>'+
+   (of?'<h2>Official marine forecast, '+esc(of.name)+'</h2><p style="margin-top:8px;max-width:75ch">Winds '+esc(of.wind)+'.</p>':'')+'</div></div><div class="wrap foot">'+(w.top?'<h2 style="margin-bottom:12px">'+esc(w.top.name)+': '+esc(w.top.valid)+'</h2>':'')+credit()+'</div></section>';
+}
+function wave(x0,x1,len,ft){const y=142,a=Math.min(ft,26)*2.5;let d='M'+x0+' '+(y+a);for(let x=x0;x<x1;x+=len)d+='C'+(x+len*.35)+' '+(y+a)+' '+(x+len*.38)+' '+(y-a)+' '+(x+len*.55)+' '+(y-a)+'C'+(x+len*.62)+' '+(y-a*.2)+' '+(x+len*.7)+' '+(y+a)+' '+(x+len)+' '+(y+a);return d;}
+function reef(){
+  const f=S.d.mar;if(!f)return '<section class="reef" style="min-height:80vh;padding-top:40px"><div class="wrap"><h1>The marine forecast could not be read</h1><p>Use Refresh, or check weather.bm.</p></div></section>';
+  S.day=Math.min(S.day,f.periods.length-1);const s=f.periods[S.day],w=warnings(),r=x=>x?(x[0]==x[1]?x[0]:x[0]+'&ndash;'+x[1])+'<small> ft</small>':'<small>See text</small>',i=s.inn?.[1]||1,o=s.out?.[1]||3;
+  const n=now(),all=S.d.tide||[],at=x=>{const k=all.findIndex(t=>t.at>x);if(k<1)return null;const a=all[k-1],b=all[k],q=(x-a.at)/(b.at-a.at);return a.m+(b.m-a.m)*(1-Math.cos(Math.PI*q))/2;};
+  const X=t=>(t-n)/(24*H)*1000,Y=m=>150-m*90,pts=[];for(let t=n;t<=n+24*H;t+=6e5){const v=at(t);if(v!=null)pts.push(X(t).toFixed(1)+' '+Y(v).toFixed(1));}
+  const lab=all.map((x,k)=>({...x,hi:all[k+1]?x.m>all[k+1].m:true})).filter(x=>x.at>n&&x.at<n+24*H);
+  return '<section class="reef"><div class="rt"><div class="wrap"><div class="tabs">'+f.periods.map((x,k)=>'<button data-d="'+k+'" aria-pressed="'+(k==S.day)+'">'+esc(x.name)+'</button>').join('')+'</div>'+
+   '<div class="flag '+(w.top?(rank(w.top)<4?'r':'y'):w.sure?'':'r')+'"><strong>'+(w.top?esc(w.top.name):w.sure?'No warnings in force':'Warnings could not be read')+'</strong>'+(w.top?w.list.map(x=>esc(x.name)+': '+esc(x.valid)).join('<br>'):w.sure?'Check again before heading out.':'Check weather.bm before heading out.')+'</div>'+
+   '<div class="seas"><p>Inside the reef<br><b>'+r(s.inn)+'</b></p><p>Outside the reef<br><b>'+r(s.out)+'</b></p></div></div></div>'+
+   '<svg class="scene" role="img" aria-label="Seas inside and outside the reef, drawn to the same scale" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice"><path d="'+wave(560,1300,118,o)+'V262H560Z" fill="#0b7f97"/><path d="'+wave(120,640,40,i)+'V262H120Z" fill="#35c4bb"/><path d="M0 196L180 206L360 226L500 216L545 180L575 168L610 158L645 172L680 166L715 190L760 216L920 246L1200 258V262H0Z" fill="#053b50"/><path d="M0 138Q60 120 130 138L170 152L196 176L190 208L0 198Z" fill="#f2c9a0"/><path d="M50 138V100L88 78L126 100V142Q90 130 50 138Z" fill="#f08f8a"/><path d="M40 103L88 68L136 103L128 106L88 82L48 106Z" fill="#fff"/><path d="M560 176v-18M560 166l-10-9M606 160v-20M606 150l11-10M650 170v-18M650 160l-10-10M690 176v-16" fill="none" stroke="#ff7a5c" stroke-width="6" stroke-linecap="round"/></svg>'+
+   '<div class="wrap" style="padding-top:20px"><h2 style="font-size:28px">'+esc(s.name)+'</h2><p style="max-width:80ch;margin-top:8px;font-size:18px">'+esc(s.text.replace(/\.\.\.\s*/g,'. ').replace(/\.\s*\./g,'.'))+'</p>'+
+   (pts.length>9?'<h2 style="margin-top:28px">Tides at St George&rsquo;s, next 24 hours</h2><svg class="tide" role="img" aria-label="Tide curve" viewBox="0 0 1000 190" preserveAspectRatio="none"><path d="M0 190L'+pts.join('L')+'L1000 190Z" fill="#0b7f97"/></svg><div style="display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:8px">'+lab.map(x=>'<p><b>'+(x.hi?'High':'Low')+'</b> '+tm(x.at)+' '+dn(x.at).slice(0,3)+', '+x.m.toFixed(1)+' m</p>').join('')+'</div><p class="sm">Great Sound: add 10 minutes.'+(f.sst?' Sea surface '+P(f.sst)+'.':'')+'</p>':'')+'<div class="foot">'+credit()+'</div></div></section>';
+}
+function draw(){const b=problems(),k=$('.bars')?.scrollLeft;$('#bad').hidden=!b.length;$('#bad').innerHTML='<div class="wrap">'+b.map(esc).join(' ')+'</div>';
+  document.body.style.background={home:'#f0a196',gust:'#1a0d14',reef:'#053b50'}[S.tab];$('#m').innerHTML={home,gust,reef}[S.tab]();document.querySelectorAll('[data-tab]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.tab==S.tab));$('#unit').innerHTML=S.f?'Show &deg;C':'Show &deg;F';if(k&&$('.bars'))$('.bars').scrollLeft=k;}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='ref')return load(1);
+  if(b.id=='unit'){S.f=!S.f;try{localStorage.bw=JSON.stringify({f:S.f})}catch(x){}}else if(b.dataset.tab){S.tab=b.dataset.tab;scrollTo(0,0);}else if(b.dataset.i)S.pick=+b.dataset.i;else if(b.dataset.d)S.day=+b.dataset.d;
+  draw();const q=b.dataset.i?'[data-i="'+b.dataset.i+'"]':b.dataset.d?'[data-d="'+b.dataset.d+'"]':'';if(q)$(q)?.focus({preventScroll:true});});
+load();setInterval(()=>load(),3e5);setInterval(()=>{fetch('/ping').catch(()=>{});},45e3);setInterval(()=>{if(!busy&&Object.keys(S.d).length)draw();},6e4);
+addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+</script></body></html>
