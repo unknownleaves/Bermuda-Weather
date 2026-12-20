@@ -1,7 +1,7 @@
 import base64,struct,textwrap,html
 ico=open('icon/icon.ico','rb').read();off=open('icon/offset').read()
 b64="\n".join(textwrap.wrap(base64.b64encode(ico).decode(),120))
-app=open('src/app.src.html').read().replace('/*PARSE*/',open('src/parse.js').read()).replace('/*CHARTS*/',open('src/charts.js').read()).strip();cs=open('src/Host.cs').read().strip()
+app=open('src/app.src.html').read().replace('/*PARSE*/',open('src/parse.js').read()).replace('/*CHARTS*/',open('src/charts.js').read()).replace('/*RADAR*/',open('src/radar.js').read()).strip();cs=open('src/Host.cs').read().strip()
 assert app.count('const C={gust')==1
 ver=open('VERSION').read().strip();app=app.replace('%VER%',ver);cs=cs.replace('%VER%',ver)
 for x in(app,cs):

@@ -44,11 +44,17 @@ main{min-height:calc(100vh - 60px)}.sm{font-size:14px}.foot{padding-block:22px 2
 .tip{position:absolute;top:22px;background:#2b1512;color:#fff;border-radius:8px;padding:10px 13px;font-size:15px;line-height:1.5;pointer-events:none;white-space:nowrap;z-index:2}.tip span{display:block}.tip[hidden]{display:none}.tip i{background:#fff}
 .rb{display:flex;gap:8px;margin-bottom:16px}.rb button{height:44px;padding:0 18px;border:2px solid #3a1512;border-radius:8px;background:none;color:#3a1512}.rb button[aria-pressed=true]{background:#3a1512;color:#fff}
 .rg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;align-items:center;margin:16px 0 8px}.rn{display:flex;justify-content:space-between;gap:14px}.rn span{margin-left:auto}.rt2{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:8px;align-items:center}.rt2 em{font-style:normal;font-weight:700;font-size:17px;white-space:nowrap}.rt2 em:first-child{text-align:right;font-weight:500}.tr{height:18px;background:#f1ecea;border-radius:4px;position:relative}.tr i{position:absolute;top:0;bottom:0;border-radius:4px}
+/* radar */
+.radar{background:#10303b;color:#fff;padding-top:22px}.radar .rb{flex-wrap:wrap;margin-bottom:14px}.radar .rb button,.rc button{border:2px solid #fff;color:#fff;background:none;height:44px;padding:0 18px;border-radius:8px}.radar .rb button[aria-pressed=true]{background:#fff;color:#10303b}
+.rd{max-width:75ch}.radar .wrap{max-width:1500px}.rg2{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;margin-top:14px;align-items:start}.rside{display:grid;gap:14px}.rs{font-size:18px;min-height:74px}.rs b{display:block;font:700 34px/1.2 Gabarito,"Segoe UI",sans-serif}.nw{background:#ffd84d;color:#2c2100;border-radius:5px;padding:2px 9px;font-size:15px;font-weight:700;margin-left:6px}.re{color:#ffd84d;font-weight:600}.re:empty{display:none}
+.rv{background:#0a2129;border-radius:8px;overflow:hidden;min-height:240px}#rcv{display:block;width:100%;height:auto;max-height:calc(100vh - 190px);object-fit:contain}#rcv[hidden]{display:none}
+.rc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.radar .rc button{padding:0 8px}.rc #rpl{grid-column:1/-1;background:#ffd84d;border-color:#ffd84d;color:#2c2100}.rl{display:flex;flex-wrap:wrap;justify-content:space-between;white-space:nowrap}.rl input{flex:1 0 100%;height:40px;margin:0;accent-color:#ffd84d;cursor:pointer}
+@media(max-width:860px){.rg2{grid-template-columns:minmax(0,1fr)}.rs{min-height:0}}
 details{background:#fff;border-radius:8px;margin-top:18px;padding:0 18px}summary{font-weight:600;padding:16px 0;cursor:pointer}.sc{overflow-x:auto;padding-bottom:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 10px;border-top:1px solid #e4dfdc;white-space:nowrap}th:first-child{text-align:left}
 nav #upd.new{background:#ffd84d;color:#2c2100}.cc+.foot,.cg+.cc{margin-top:18px}.reef .cc{margin-top:26px}.wall .cc{margin-top:18px}
 @media(max-width:760px){.cg{grid-template-columns:minmax(0,1fr)}.cc{padding-inline:12px}.wrap{padding-inline:18px}.fx circle{display:none}.hero,.two{grid-template-columns:minmax(0,1fr)}.big{font-size:136px}.stats{grid-template-columns:repeat(2,auto)}.gn{font-size:220px}.seas b{font-size:46px}.mods{gap:8px}nav .sp{display:none}}
 </style></head><body>
-<nav><div class="wrap"><b>Bermuda</b><button data-tab="home">Home</button><button data-tab="charts">Charts</button><button data-tab="gust">Gusts</button><button data-tab="reef">Reef</button><span class="sp"></span>
+<nav><div class="wrap"><b>Bermuda</b><button data-tab="home">Home</button><button data-tab="charts">Charts</button><button data-tab="radar">Radar</button><button data-tab="gust">Gusts</button><button data-tab="reef">Reef</button><span class="sp"></span>
 <button id="unit"></button><a class="b" href="https://www.windy.com/32.364/-64.678?gust,32.364,-64.678,8" target="_blank" rel="noopener">Open Windy</a><button id="ref">Refresh</button><button id="upd">Check for updates</button></div></nav>
 <div id="bad" role="status" hidden></div><main id="m"><div class="wrap" style="color:#fff;padding-top:60px"><h1>Reading weather.bm...</h1></div></main>
 <script>
@@ -127,11 +133,12 @@ function reef(){
    tideChart('tide2')+(f.sst?'<p style="margin-top:14px">Sea surface '+P(f.sst)+'.</p>':'')+'<div class="foot">'+credit()+'</div></div></section>';
 }
 /*CHARTS*/
+/*RADAR*/
 function draw(){S.ch={};const b=problems(),k=$('.bars')?.scrollLeft;$('#bad').hidden=!b.length;$('#bad').innerHTML='<div class="wrap">'+b.map(esc).join(' ')+'</div>';
-  document.body.style.background={home:'#f0a196',charts:'#f0a196',gust:'#1a0d14',reef:'#053b50'}[S.tab];$('#m').innerHTML={home,charts,gust,reef}[S.tab]();plots();$('#tbl')?.addEventListener('toggle',e=>S.tbl=e.target.open);document.querySelectorAll('[data-tab]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.tab==S.tab));$('#unit').innerHTML=S.f?'Show &deg;C':'Show &deg;F';if(k&&$('.bars'))$('.bars').scrollLeft=k;}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='ref')return load(1);if(b.id=='upd')return update();
-  if(b.id=='unit'){S.f=!S.f;try{localStorage.bw=JSON.stringify({f:S.f})}catch(x){}}else if(b.dataset.tab){S.tab=b.dataset.tab;scrollTo(0,0);}else if(b.dataset.r)S.range=+b.dataset.r;else if(b.dataset.i)S.pick=+b.dataset.i;else if(b.dataset.d)S.day=+b.dataset.d;
-  draw();const q=b.dataset.r?'[data-r="'+b.dataset.r+'"]':b.dataset.i?'[data-i="'+b.dataset.i+'"]':b.dataset.d?'[data-d="'+b.dataset.d+'"]':'';if(q)$(q)?.focus({preventScroll:true});});
+  document.body.style.background={home:'#f0a196',charts:'#f0a196',radar:'#10303b',gust:'#1a0d14',reef:'#053b50'}[S.tab];$('#m').innerHTML={home,charts,radar,gust,reef}[S.tab]();plots();if(S.tab=='radar'){radarPaint();radarRun();if(Date.now()-RD.at>6e4||!rf().length)radarLoad();}$('#tbl')?.addEventListener('toggle',e=>S.tbl=e.target.open);document.querySelectorAll('[data-tab]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.tab==S.tab));$('#unit').innerHTML=S.f?'Show &deg;C':'Show &deg;F';if(k&&$('.bars'))$('.bars').scrollLeft=k;}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='ref')return load(1);if(b.id=='upd')return update();if(b.dataset.k)return radarKey(b);
+  if(b.id=='unit'){S.f=!S.f;try{localStorage.bw=JSON.stringify({f:S.f})}catch(x){}}else if(b.dataset.tab){S.tab=b.dataset.tab;scrollTo(0,0);}else if(b.dataset.v){RD.id=b.dataset.v;RD.i=-1;RD.at=0;}else if(b.dataset.r)S.range=+b.dataset.r;else if(b.dataset.i)S.pick=+b.dataset.i;else if(b.dataset.d)S.day=+b.dataset.d;
+  draw();const q=b.dataset.v?'[data-v="'+b.dataset.v+'"]':b.dataset.r?'[data-r="'+b.dataset.r+'"]':b.dataset.i?'[data-i="'+b.dataset.i+'"]':b.dataset.d?'[data-d="'+b.dataset.d+'"]':'';if(q)$(q)?.focus({preventScroll:true});});
 // Updates: the host compares this version with the one on GitHub, builds it, then this page reloads into it.
 let up={},working=false;
 function say(t,n){$('#upd').textContent=t;$('#upd').classList.toggle('new',!!n);}
@@ -148,6 +155,7 @@ async function update(){
   for(let i=0;i<60;i++){await new Promise(z=>setTimeout(z,1000));try{const v=await (await fetch('/version')).json();if(v.version==want)return location.reload();}catch(e){}}
   working=false;say('Update to '+want,true);notice('The update is taking longer than expected. Close Bermuda Weather and open it again.');
 }
-load();version();setInterval(()=>load(),3e5);setInterval(()=>version(),45e3);setInterval(()=>{if(!busy&&Object.keys(S.d).length&&!document.querySelector('.ch:hover,.ch:focus'))draw();},6e4);
+if({charts:1,radar:1,gust:1,reef:1}[location.hash.slice(1)])S.tab=location.hash.slice(1);
+load();version();setInterval(()=>load(),3e5);setInterval(()=>version(),45e3);setInterval(()=>{if(S.tab!='radar'&&!busy&&Object.keys(S.d).length&&!document.querySelector('.ch:hover,.ch:focus'))draw();},6e4);
 addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 </script></body></html>

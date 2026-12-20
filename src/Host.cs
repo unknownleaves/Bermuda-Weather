@@ -124,7 +124,7 @@ static class Host
         return null;
     }
 
-    static string Download(string url)
+    static byte[] DownloadBytes(string url, out string type)
     {
         HttpWebRequest r = (HttpWebRequest)WebRequest.Create(url);
         r.UserAgent = "BermudaWeatherApp/1.0 (personal desktop app)";
@@ -136,8 +136,104 @@ static class Host
         using (MemoryStream b = new MemoryStream())
         {
             s.CopyTo(b);
-            bool json = (a.ContentType ?? "").IndexOf("json", StringComparison.OrdinalIgnoreCase) >= 0;
-            return (json ? Encoding.UTF8 : Encoding.GetEncoding(1252)).GetString(b.ToArray());
+            type = a.ContentType ?? "";
+            return b.ToArray();
+        }
+    }
+
+    static string Download(string url)
+    {
+        string type;
+        byte[] b = DownloadBytes(url, out type);
+        bool json = type.IndexOf("json", StringComparison.OrdinalIgnoreCase) >= 0;
+        return (json ? Encoding.UTF8 : Encoding.GetEncoding(1252)).GetString(b);
+    }
+
+    static object LockFor(string key)
+    {
+        object o;
+        lock (Gate) { if (!Locks.TryGetValue(key, out o)) { o = new object(); Locks[key] = o; } }
+        return o;
+    }
+
+    // Radar and satellite: id, the page that lists the current images, and the only folder images may come from.
+    static readonly string[][] Views = new string[][] {
+        new string[] { "r500", "500KM%20PPI", "/images/Radar/CurrentRadarAnimation_500km_dBZ_0deg/" },
+        new string[] { "r250", "250KM%20SRI", "/images/Radar/CurrentRadarAnimation_250km_sri/" },
+        new string[] { "r100", "100KM%20SRI", "/images/Radar/CurrentRadarAnimation_100km_sri/" },
+        new string[] { "parish", "PARISH%20MAP", "/images/Radar/RadarParish/" },
+        new string[] { "sat", "LOCAL_SATELLITE", "/images/Satellite/LocalVisIRRadarSferic/" },
+        new string[] { "atl", "ATLANTIC%20IR", "/images/Satellite/NorthAtlIR/" }
+    };
+    const string FramePattern = @"(20\d\d)-(\d\d)-(\d\d)-(\d\d)(\d\d)_[A-Za-z0-9_]+\.(png|jpeg|jpg)";
+
+    static string[] ViewFor(string id) { foreach (string[] v in Views) if (v[0] == id) return v; return null; }
+    static string FrameFolder(string id) { return Path.Combine(Path.Combine(Dir, "cache"), "radar-" + id); }
+
+    static bool FrameTime(string name, out DateTime utc)
+    {
+        Match m = Regex.Match(name, "^" + FramePattern + "$");
+        utc = DateTime.MinValue;
+        return m.Success && DateTime.TryParseExact(name.Substring(0, 15), "yyyy-MM-dd-HHmm", System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal, out utc);
+    }
+
+    // The images weather.bm lists now, plus any from the last two hours that were already fetched.
+    static string RadarList(string id)
+    {
+        string[] v = ViewFor(id);
+        if (v == null) return "{\"err\":\"unknown view\"}";
+        lock (LockFor("list-" + id))
+        {
+            SortedDictionary<string, DateTime> found = new SortedDictionary<string, DateTime>(StringComparer.Ordinal);
+            string err = "";
+            DateTime t;
+            try
+            {
+                string page = Download("https://www.weather.bm/tools/graphics.asp?name=" + v[1] + "&user=");
+                foreach (Match m in Regex.Matches(page, Regex.Escape(v[2]) + "(" + FramePattern + ")"))
+                    if (FrameTime(m.Groups[1].Value, out t)) found[m.Groups[1].Value] = t;
+                if (found.Count == 0) err = "weather.bm listed no images";
+            }
+            catch (Exception e) { err = e.Message; }
+            string folder = FrameFolder(id);
+            Directory.CreateDirectory(folder);
+            foreach (string file in Directory.GetFiles(folder))
+            {
+                string name = Path.GetFileName(file);
+                double age = FrameTime(name, out t) ? (DateTime.UtcNow - t).TotalMinutes : 1e9;
+                if (age <= 125) found[name] = t;
+                else if (!found.ContainsKey(name)) { try { File.Delete(file); } catch (Exception) { } }
+            }
+            StringBuilder b = new StringBuilder("{\"err\":" + Js(err) + ",\"frames\":[");
+            string comma = "";
+            foreach (KeyValuePair<string, DateTime> f in found)
+            {
+                long at = (long)(f.Value - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+                b.Append(comma).Append("{\"f\":").Append(Js(f.Key)).Append(",\"at\":").Append(at).Append("}");
+                comma = ",";
+            }
+            return b.Append("]}").ToString();
+        }
+    }
+
+    static byte[] RadarFrame(string id, string name)
+    {
+        string[] v = ViewFor(id);
+        DateTime t;
+        if (v == null || !FrameTime(name, out t)) return null;
+        lock (LockFor("frame-" + id))
+        {
+            string file = Path.Combine(FrameFolder(id), name);
+            if (File.Exists(file)) return File.ReadAllBytes(file);
+            string type;
+            byte[] b;
+            try { b = DownloadBytes("https://www.weather.bm" + v[2] + name, out type); }
+            catch (Exception) { return null; }
+            if (!type.StartsWith("image/", StringComparison.OrdinalIgnoreCase) || b.Length < 500) return null;
+            Directory.CreateDirectory(FrameFolder(id));
+            File.WriteAllBytes(file, b);
+            return b;
         }
     }
 
@@ -218,6 +314,14 @@ static class Host
                 if (path == "/") { type = "text/html; charset=utf-8"; body = File.ReadAllBytes(Path.Combine(Dir, "app.html")); }
                 else if (path == "/icon.png") { type = "image/png"; body = File.ReadAllBytes(Path.Combine(Dir, "icon.png")); }
                 else if (path.StartsWith("/src/")) { type = "application/json"; body = Encoding.ASCII.GetBytes(Source(path.Substring(5), query)); }
+                else if (path.StartsWith("/radar/")) { type = "application/json"; body = Encoding.ASCII.GetBytes(RadarList(path.Substring(7))); }
+                else if (path.StartsWith("/frame/"))
+                {
+                    string[] f = path.Substring(7).Split('/');
+                    byte[] image = f.Length == 2 ? RadarFrame(f[0], f[1]) : null;
+                    if (image == null) status = "404 Not Found";
+                    else { type = f[1].EndsWith(".png") ? "image/png" : "image/jpeg"; body = image; }
+                }
                 else if (path == "/version") { type = "application/json"; body = Encoding.ASCII.GetBytes(VersionInfo(query == "force=1")); }
                 else if (path == "/update")
                 {

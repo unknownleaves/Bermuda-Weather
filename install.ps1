@@ -1,5 +1,5 @@
 # Bermuda Weather - installs for your Windows account only, no admin needed.
-# Version: 1.1.0
+# Version: 1.2.0
 & {
 $ErrorActionPreference = 'Stop'
 $dir = Join-Path $env:LOCALAPPDATA 'BermudaWeather'
@@ -51,15 +51,21 @@ main{min-height:calc(100vh - 60px)}.sm{font-size:14px}.foot{padding-block:22px 2
 .tip{position:absolute;top:22px;background:#2b1512;color:#fff;border-radius:8px;padding:10px 13px;font-size:15px;line-height:1.5;pointer-events:none;white-space:nowrap;z-index:2}.tip span{display:block}.tip[hidden]{display:none}.tip i{background:#fff}
 .rb{display:flex;gap:8px;margin-bottom:16px}.rb button{height:44px;padding:0 18px;border:2px solid #3a1512;border-radius:8px;background:none;color:#3a1512}.rb button[aria-pressed=true]{background:#3a1512;color:#fff}
 .rg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;align-items:center;margin:16px 0 8px}.rn{display:flex;justify-content:space-between;gap:14px}.rn span{margin-left:auto}.rt2{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:8px;align-items:center}.rt2 em{font-style:normal;font-weight:700;font-size:17px;white-space:nowrap}.rt2 em:first-child{text-align:right;font-weight:500}.tr{height:18px;background:#f1ecea;border-radius:4px;position:relative}.tr i{position:absolute;top:0;bottom:0;border-radius:4px}
+/* radar */
+.radar{background:#10303b;color:#fff;padding-top:22px}.radar .rb{flex-wrap:wrap;margin-bottom:14px}.radar .rb button,.rc button{border:2px solid #fff;color:#fff;background:none;height:44px;padding:0 18px;border-radius:8px}.radar .rb button[aria-pressed=true]{background:#fff;color:#10303b}
+.rd{max-width:75ch}.radar .wrap{max-width:1500px}.rg2{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;margin-top:14px;align-items:start}.rside{display:grid;gap:14px}.rs{font-size:18px;min-height:74px}.rs b{display:block;font:700 34px/1.2 Gabarito,"Segoe UI",sans-serif}.nw{background:#ffd84d;color:#2c2100;border-radius:5px;padding:2px 9px;font-size:15px;font-weight:700;margin-left:6px}.re{color:#ffd84d;font-weight:600}.re:empty{display:none}
+.rv{background:#0a2129;border-radius:8px;overflow:hidden;min-height:240px}#rcv{display:block;width:100%;height:auto;max-height:calc(100vh - 190px);object-fit:contain}#rcv[hidden]{display:none}
+.rc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.radar .rc button{padding:0 8px}.rc #rpl{grid-column:1/-1;background:#ffd84d;border-color:#ffd84d;color:#2c2100}.rl{display:flex;flex-wrap:wrap;justify-content:space-between;white-space:nowrap}.rl input{flex:1 0 100%;height:40px;margin:0;accent-color:#ffd84d;cursor:pointer}
+@media(max-width:860px){.rg2{grid-template-columns:minmax(0,1fr)}.rs{min-height:0}}
 details{background:#fff;border-radius:8px;margin-top:18px;padding:0 18px}summary{font-weight:600;padding:16px 0;cursor:pointer}.sc{overflow-x:auto;padding-bottom:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 10px;border-top:1px solid #e4dfdc;white-space:nowrap}th:first-child{text-align:left}
 nav #upd.new{background:#ffd84d;color:#2c2100}.cc+.foot,.cg+.cc{margin-top:18px}.reef .cc{margin-top:26px}.wall .cc{margin-top:18px}
 @media(max-width:760px){.cg{grid-template-columns:minmax(0,1fr)}.cc{padding-inline:12px}.wrap{padding-inline:18px}.fx circle{display:none}.hero,.two{grid-template-columns:minmax(0,1fr)}.big{font-size:136px}.stats{grid-template-columns:repeat(2,auto)}.gn{font-size:220px}.seas b{font-size:46px}.mods{gap:8px}nav .sp{display:none}}
 </style></head><body>
-<nav><div class="wrap"><b>Bermuda</b><button data-tab="home">Home</button><button data-tab="charts">Charts</button><button data-tab="gust">Gusts</button><button data-tab="reef">Reef</button><span class="sp"></span>
+<nav><div class="wrap"><b>Bermuda</b><button data-tab="home">Home</button><button data-tab="charts">Charts</button><button data-tab="radar">Radar</button><button data-tab="gust">Gusts</button><button data-tab="reef">Reef</button><span class="sp"></span>
 <button id="unit"></button><a class="b" href="https://www.windy.com/32.364/-64.678?gust,32.364,-64.678,8" target="_blank" rel="noopener">Open Windy</a><button id="ref">Refresh</button><button id="upd">Check for updates</button></div></nav>
 <div id="bad" role="status" hidden></div><main id="m"><div class="wrap" style="color:#fff;padding-top:60px"><h1>Reading weather.bm...</h1></div></main>
 <script>
-const VER='1.1.0';
+const VER='1.2.0';
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const H=3600000;
@@ -275,11 +281,58 @@ function charts(){
    '<div class="foot">'+credit()+'</div></div></section>';
 }
 
+// Radar and satellite loops. Frames are kept as decoded pictures and painted on one canvas, so nothing flickers.
+const VIEWS=[['r250','250 km','Rain strength around Bermuda out to 250 km. The best view for seeing what is on its way.'],['r100','100 km','Rain strength close to the island, out to 100 km.'],['parish','Parish map','Rain over the parishes, close up.'],['r500','500 km','The long-range view, out to 500 km. Colours show echo strength in dBZ: blue and green lighter, yellow and red heavier.'],['sat','Satellite and lightning','Cloud, lightning and radar together around Bermuda.'],['atl','Atlantic','Infrared cloud across the North Atlantic.']];
+const RD={id:'r250',list:{},pic:{},err:{},i:-1,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,fast:1,t:0,at:0};
+const SPEED=[['Slow',900],['Normal',450],['Fast',200]];
+const rf=()=>(RD.list[RD.id]||[]).filter(f=>RD.pic[RD.id+f.f]);
+const ago=ms=>{const m=Math.max(0,Math.round((Date.now()-ms)/6e4));return m<1?'just now':m<60?m+(m==1?' minute ago':' minutes ago'):Math.floor(m/60)+' h '+m%60+' min ago';};
+async function radarLoad(){
+  const id=RD.id;if(RD.loading==id)return;RD.loading=id;RD.at=Date.now();
+  try{const j=await (await fetch('/radar/'+id)).json();RD.err[id]=j.err||'';const had=RD.id==id&&RD.i>=0&&RD.i==rf().length-1,fs=j.frames||[];
+    // Newest first, so there is something to look at straight away.
+    RD.list[id]=fs;let first=!rf().length;
+    for(const f of [...fs].reverse()){const k=id+f.f;if(RD.pic[k])continue;
+      try{const r=await fetch('/frame/'+id+'/'+f.f);if(!r.ok)continue;const im=new Image(),u=URL.createObjectURL(await r.blob());im.src=u;await im.decode();URL.revokeObjectURL(u);RD.pic[k]=im;}catch(e){continue;}
+      if(RD.id!=id)break;
+      if(first){RD.i=0;first=false;}else if(RD.i>=0&&rf().findIndex(x=>x.f==f.f)<=RD.i)RD.i++;
+      radarPaint();}
+    const keep=new Set(fs.map(f=>id+f.f));Object.keys(RD.pic).forEach(k=>{if(k.startsWith(id+'2')&&!keep.has(k))delete RD.pic[k];});
+    if(had&&!RD.play)RD.i=rf().length-1;
+    if(!rf().length&&!RD.err[id])RD.err[id]='no images were available';
+  }catch(e){RD.err[id]='the app could not reach weather.bm';}
+  if(RD.loading==id)RD.loading='';if(RD.id==id)radarPaint();
+}
+function radarPaint(){
+  const cv=$('#rcv');if(!cv)return;const fs=rf(),n=fs.length,all=(RD.list[RD.id]||[]).length;RD.i=n?Math.max(0,Math.min(n-1,RD.i)):-1;
+  const st=$('#rst'),er=$('#rer'),sl=$('#rsl');$('#rpl').textContent=RD.play?'Pause':'Play';
+  if(n){const f=fs[RD.i],im=RD.pic[RD.id+f.f];if(cv.width!=im.naturalWidth||cv.height!=im.naturalHeight){cv.width=im.naturalWidth;cv.height=im.naturalHeight;}
+    cv.getContext('2d').drawImage(im,0,0);cv.hidden=false;const w=wall(f.at),t=tm(w)+(d0(w)==d0(now())?'':' '+dn(w));cv.setAttribute('aria-label',VIEWS.find(v=>v[0]==RD.id)[1]+' image from '+t);
+    st.innerHTML='<b>'+t+'</b>'+ago(f.at)+(RD.i==n-1?' <span class="nw">Latest</span>':'');
+    sl.max=n-1;sl.value=RD.i;sl.disabled=n<2;sl.setAttribute('aria-valuetext',t);
+    $('#rfr').textContent=tm(wall(fs[0].at));$('#rto').textContent=tm(wall(fs[n-1].at));$('#rn').textContent=n+(n==1?' image':' images')+(n<all?', loading more':'');
+    const old=Date.now()-fs[n-1].at;er.textContent=RD.err[RD.id]?'Showing saved images, because new ones could not be read.':old>45*6e4?'The latest image on weather.bm is '+ago(fs[n-1].at).replace(' ago','')+' old.':'';
+  }else{cv.hidden=true;st.innerHTML=RD.err[RD.id]?'<b>No images</b> '+esc(RD.err[RD.id]):'<b>Loading images from weather.bm...</b>';er.textContent='';sl.disabled=true;$('#rn').textContent='';$('#rfr').textContent=$('#rto').textContent='';}
+}
+function radarRun(){clearTimeout(RD.t);if(S.tab!='radar')return;const n=rf().length,ms=SPEED[RD.fast][1];
+  RD.t=setTimeout(()=>{if(RD.play&&n>1&&!document.hidden){RD.i=(RD.i+1)%rf().length;radarPaint();}radarRun();},RD.i==n-1?Math.max(1400,ms*2):ms);}
+function radarStep(d){const n=rf().length;RD.play=false;if(n)RD.i=(RD.i+d+n)%n;radarPaint();}
+function radar(){const v=VIEWS.find(v=>v[0]==RD.id);
+  return '<section class="radar"><div class="wrap"><div class="rb" role="group" aria-label="Radar view">'+VIEWS.map(x=>'<button data-v="'+x[0]+'" aria-pressed="'+(x[0]==RD.id)+'">'+x[1]+'</button>').join('')+'</div><p class="rd">'+v[2]+'</p>'+
+   '<div class="rg2"><div class="rv"><canvas id="rcv" role="img" hidden></canvas></div><div class="rside"><p id="rst" class="rs"></p><p id="rer" class="re" role="status"></p>'+
+   '<div class="rl"><input type="range" id="rsl" min="0" max="0" step="1" aria-label="Image time"><span id="rfr"></span><span id="rto"></span></div>'+
+   '<div class="rc"><button id="rpl" data-k="play">Pause</button><button data-k="prev">Back</button><button data-k="next">Forward</button><button data-k="last">Latest</button><button data-k="speed">Speed: '+SPEED[RD.fast][0].toLowerCase()+'</button></div><p id="rn"></p>'+
+   '<p class="sm">The time printed on each image is UTC, not Bermuda time. The loop grows to two hours while this tab is open.</p></div></div>'+
+   '<p class="sm foot">Images: Bermuda Weather Service (weather.bm), property of the Bermuda Airport Authority.</p></div></section>';}
+function radarKey(b){const k=b.dataset.k;if(k=='play'){RD.play=!RD.play;}else if(k=='prev')radarStep(-1);else if(k=='next')radarStep(1);else if(k=='last'){RD.play=false;RD.i=rf().length-1;}else if(k=='speed'){RD.fast=(RD.fast+1)%3;b.textContent='Speed: '+SPEED[RD.fast][0].toLowerCase();}radarPaint();radarRun();}
+document.addEventListener('input',e=>{if(e.target.id=='rsl'){RD.play=false;RD.i=+e.target.value;radarPaint();}});
+setInterval(()=>{if(S.tab!='radar'||document.hidden)return;if(Date.now()-RD.at>15e4)radarLoad();else if(!RD.play)radarPaint();},2e4);
+
 function draw(){S.ch={};const b=problems(),k=$('.bars')?.scrollLeft;$('#bad').hidden=!b.length;$('#bad').innerHTML='<div class="wrap">'+b.map(esc).join(' ')+'</div>';
-  document.body.style.background={home:'#f0a196',charts:'#f0a196',gust:'#1a0d14',reef:'#053b50'}[S.tab];$('#m').innerHTML={home,charts,gust,reef}[S.tab]();plots();$('#tbl')?.addEventListener('toggle',e=>S.tbl=e.target.open);document.querySelectorAll('[data-tab]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.tab==S.tab));$('#unit').innerHTML=S.f?'Show &deg;C':'Show &deg;F';if(k&&$('.bars'))$('.bars').scrollLeft=k;}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='ref')return load(1);if(b.id=='upd')return update();
-  if(b.id=='unit'){S.f=!S.f;try{localStorage.bw=JSON.stringify({f:S.f})}catch(x){}}else if(b.dataset.tab){S.tab=b.dataset.tab;scrollTo(0,0);}else if(b.dataset.r)S.range=+b.dataset.r;else if(b.dataset.i)S.pick=+b.dataset.i;else if(b.dataset.d)S.day=+b.dataset.d;
-  draw();const q=b.dataset.r?'[data-r="'+b.dataset.r+'"]':b.dataset.i?'[data-i="'+b.dataset.i+'"]':b.dataset.d?'[data-d="'+b.dataset.d+'"]':'';if(q)$(q)?.focus({preventScroll:true});});
+  document.body.style.background={home:'#f0a196',charts:'#f0a196',radar:'#10303b',gust:'#1a0d14',reef:'#053b50'}[S.tab];$('#m').innerHTML={home,charts,radar,gust,reef}[S.tab]();plots();if(S.tab=='radar'){radarPaint();radarRun();if(Date.now()-RD.at>6e4||!rf().length)radarLoad();}$('#tbl')?.addEventListener('toggle',e=>S.tbl=e.target.open);document.querySelectorAll('[data-tab]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.tab==S.tab));$('#unit').innerHTML=S.f?'Show &deg;C':'Show &deg;F';if(k&&$('.bars'))$('.bars').scrollLeft=k;}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='ref')return load(1);if(b.id=='upd')return update();if(b.dataset.k)return radarKey(b);
+  if(b.id=='unit'){S.f=!S.f;try{localStorage.bw=JSON.stringify({f:S.f})}catch(x){}}else if(b.dataset.tab){S.tab=b.dataset.tab;scrollTo(0,0);}else if(b.dataset.v){RD.id=b.dataset.v;RD.i=-1;RD.at=0;}else if(b.dataset.r)S.range=+b.dataset.r;else if(b.dataset.i)S.pick=+b.dataset.i;else if(b.dataset.d)S.day=+b.dataset.d;
+  draw();const q=b.dataset.v?'[data-v="'+b.dataset.v+'"]':b.dataset.r?'[data-r="'+b.dataset.r+'"]':b.dataset.i?'[data-i="'+b.dataset.i+'"]':b.dataset.d?'[data-d="'+b.dataset.d+'"]':'';if(q)$(q)?.focus({preventScroll:true});});
 // Updates: the host compares this version with the one on GitHub, builds it, then this page reloads into it.
 let up={},working=false;
 function say(t,n){$('#upd').textContent=t;$('#upd').classList.toggle('new',!!n);}
@@ -296,7 +349,8 @@ async function update(){
   for(let i=0;i<60;i++){await new Promise(z=>setTimeout(z,1000));try{const v=await (await fetch('/version')).json();if(v.version==want)return location.reload();}catch(e){}}
   working=false;say('Update to '+want,true);notice('The update is taking longer than expected. Close Bermuda Weather and open it again.');
 }
-load();version();setInterval(()=>load(),3e5);setInterval(()=>version(),45e3);setInterval(()=>{if(!busy&&Object.keys(S.d).length&&!document.querySelector('.ch:hover,.ch:focus'))draw();},6e4);
+if({charts:1,radar:1,gust:1,reef:1}[location.hash.slice(1)])S.tab=location.hash.slice(1);
+load();version();setInterval(()=>load(),3e5);setInterval(()=>version(),45e3);setInterval(()=>{if(S.tab!='radar'&&!busy&&Object.keys(S.d).length&&!document.querySelector('.ch:hover,.ch:focus'))draw();},6e4);
 addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 </script></body></html>
 '@
@@ -321,7 +375,7 @@ static class Host
     static readonly Dictionary<string, object> Locks = new Dictionary<string, object>();
     static long lastHit = DateTime.UtcNow.Ticks;
 
-    const string AppVersion = "1.1.0";
+    const string AppVersion = "1.2.0";
     const string UpdateUrl = "https://raw.githubusercontent.com/unknownleaves/bermuda-weather/main/install.ps1";
     static readonly object UpdateGate = new object();
     static string updateText, latest = AppVersion, updateError = "";
@@ -427,7 +481,7 @@ static class Host
         return null;
     }
 
-    static string Download(string url)
+    static byte[] DownloadBytes(string url, out string type)
     {
         HttpWebRequest r = (HttpWebRequest)WebRequest.Create(url);
         r.UserAgent = "BermudaWeatherApp/1.0 (personal desktop app)";
@@ -439,8 +493,104 @@ static class Host
         using (MemoryStream b = new MemoryStream())
         {
             s.CopyTo(b);
-            bool json = (a.ContentType ?? "").IndexOf("json", StringComparison.OrdinalIgnoreCase) >= 0;
-            return (json ? Encoding.UTF8 : Encoding.GetEncoding(1252)).GetString(b.ToArray());
+            type = a.ContentType ?? "";
+            return b.ToArray();
+        }
+    }
+
+    static string Download(string url)
+    {
+        string type;
+        byte[] b = DownloadBytes(url, out type);
+        bool json = type.IndexOf("json", StringComparison.OrdinalIgnoreCase) >= 0;
+        return (json ? Encoding.UTF8 : Encoding.GetEncoding(1252)).GetString(b);
+    }
+
+    static object LockFor(string key)
+    {
+        object o;
+        lock (Gate) { if (!Locks.TryGetValue(key, out o)) { o = new object(); Locks[key] = o; } }
+        return o;
+    }
+
+    // Radar and satellite: id, the page that lists the current images, and the only folder images may come from.
+    static readonly string[][] Views = new string[][] {
+        new string[] { "r500", "500KM%20PPI", "/images/Radar/CurrentRadarAnimation_500km_dBZ_0deg/" },
+        new string[] { "r250", "250KM%20SRI", "/images/Radar/CurrentRadarAnimation_250km_sri/" },
+        new string[] { "r100", "100KM%20SRI", "/images/Radar/CurrentRadarAnimation_100km_sri/" },
+        new string[] { "parish", "PARISH%20MAP", "/images/Radar/RadarParish/" },
+        new string[] { "sat", "LOCAL_SATELLITE", "/images/Satellite/LocalVisIRRadarSferic/" },
+        new string[] { "atl", "ATLANTIC%20IR", "/images/Satellite/NorthAtlIR/" }
+    };
+    const string FramePattern = @"(20\d\d)-(\d\d)-(\d\d)-(\d\d)(\d\d)_[A-Za-z0-9_]+\.(png|jpeg|jpg)";
+
+    static string[] ViewFor(string id) { foreach (string[] v in Views) if (v[0] == id) return v; return null; }
+    static string FrameFolder(string id) { return Path.Combine(Path.Combine(Dir, "cache"), "radar-" + id); }
+
+    static bool FrameTime(string name, out DateTime utc)
+    {
+        Match m = Regex.Match(name, "^" + FramePattern + "$");
+        utc = DateTime.MinValue;
+        return m.Success && DateTime.TryParseExact(name.Substring(0, 15), "yyyy-MM-dd-HHmm", System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal, out utc);
+    }
+
+    // The images weather.bm lists now, plus any from the last two hours that were already fetched.
+    static string RadarList(string id)
+    {
+        string[] v = ViewFor(id);
+        if (v == null) return "{\"err\":\"unknown view\"}";
+        lock (LockFor("list-" + id))
+        {
+            SortedDictionary<string, DateTime> found = new SortedDictionary<string, DateTime>(StringComparer.Ordinal);
+            string err = "";
+            DateTime t;
+            try
+            {
+                string page = Download("https://www.weather.bm/tools/graphics.asp?name=" + v[1] + "&user=");
+                foreach (Match m in Regex.Matches(page, Regex.Escape(v[2]) + "(" + FramePattern + ")"))
+                    if (FrameTime(m.Groups[1].Value, out t)) found[m.Groups[1].Value] = t;
+                if (found.Count == 0) err = "weather.bm listed no images";
+            }
+            catch (Exception e) { err = e.Message; }
+            string folder = FrameFolder(id);
+            Directory.CreateDirectory(folder);
+            foreach (string file in Directory.GetFiles(folder))
+            {
+                string name = Path.GetFileName(file);
+                double age = FrameTime(name, out t) ? (DateTime.UtcNow - t).TotalMinutes : 1e9;
+                if (age <= 125) found[name] = t;
+                else if (!found.ContainsKey(name)) { try { File.Delete(file); } catch (Exception) { } }
+            }
+            StringBuilder b = new StringBuilder("{\"err\":" + Js(err) + ",\"frames\":[");
+            string comma = "";
+            foreach (KeyValuePair<string, DateTime> f in found)
+            {
+                long at = (long)(f.Value - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+                b.Append(comma).Append("{\"f\":").Append(Js(f.Key)).Append(",\"at\":").Append(at).Append("}");
+                comma = ",";
+            }
+            return b.Append("]}").ToString();
+        }
+    }
+
+    static byte[] RadarFrame(string id, string name)
+    {
+        string[] v = ViewFor(id);
+        DateTime t;
+        if (v == null || !FrameTime(name, out t)) return null;
+        lock (LockFor("frame-" + id))
+        {
+            string file = Path.Combine(FrameFolder(id), name);
+            if (File.Exists(file)) return File.ReadAllBytes(file);
+            string type;
+            byte[] b;
+            try { b = DownloadBytes("https://www.weather.bm" + v[2] + name, out type); }
+            catch (Exception) { return null; }
+            if (!type.StartsWith("image/", StringComparison.OrdinalIgnoreCase) || b.Length < 500) return null;
+            Directory.CreateDirectory(FrameFolder(id));
+            File.WriteAllBytes(file, b);
+            return b;
         }
     }
 
@@ -521,6 +671,14 @@ static class Host
                 if (path == "/") { type = "text/html; charset=utf-8"; body = File.ReadAllBytes(Path.Combine(Dir, "app.html")); }
                 else if (path == "/icon.png") { type = "image/png"; body = File.ReadAllBytes(Path.Combine(Dir, "icon.png")); }
                 else if (path.StartsWith("/src/")) { type = "application/json"; body = Encoding.ASCII.GetBytes(Source(path.Substring(5), query)); }
+                else if (path.StartsWith("/radar/")) { type = "application/json"; body = Encoding.ASCII.GetBytes(RadarList(path.Substring(7))); }
+                else if (path.StartsWith("/frame/"))
+                {
+                    string[] f = path.Substring(7).Split('/');
+                    byte[] image = f.Length == 2 ? RadarFrame(f[0], f[1]) : null;
+                    if (image == null) status = "404 Not Found";
+                    else { type = f[1].EndsWith(".png") ? "image/png" : "image/jpeg"; body = image; }
+                }
                 else if (path == "/version") { type = "application/json"; body = Encoding.ASCII.GetBytes(VersionInfo(query == "force=1")); }
                 else if (path == "/update")
                 {

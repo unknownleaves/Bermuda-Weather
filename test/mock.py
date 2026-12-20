@@ -41,6 +41,14 @@ class S(BaseHTTPRequestHandler):
       if MODE=='down' and k!='model':o={'err':'offline'}
       else:o={'at':int(time.time()*1000),'stale':MODE=='stale','err':'','body':F[k]}
       b=json.dumps(o).encode()
+    elif p.startswith('/radar/'):
+      if MODE=='down':b=json.dumps({'err':'offline','frames':[]}).encode()
+      else:
+        e=datetime.datetime.utcnow()-datetime.timedelta(minutes=8);b=json.dumps({'err':'','frames':[{'f':(e-datetime.timedelta(minutes=6*q)).strftime('%Y-%m-%d-%H%M_test.png'),'at':int(time.time()*1000)-(8+6*q)*60000} for q in range(7,-1,-1)]}).encode()
+    elif p.startswith('/frame/'):
+      from PIL import Image,ImageDraw
+      import io
+      k=int(p.split('-')[-1][2:4]);I=Image.new('RGB',(1032,700),'#cfe3ff');d=ImageDraw.Draw(I);d.ellipse([60+k*4,120,460+k*4,520],fill='#12b012');d.ellipse([200+k*4,240,320+k*4,360],fill='#ffd500');d.rectangle([700,0,1032,700],fill='#eeeae4');d.text((730,40),'TEST IMAGE '+p[-18:],fill='black');o=io.BytesIO();I.save(o,'PNG');b=o.getvalue();ty='image/png'
     elif p=='/version':b=json.dumps({'version':VER,'latest':'9.9.9' if MODE=='stale' else VER,'newer':MODE=='stale','err':''}).encode()
     else:b=b''
     s.send_response(200);s.send_header('Content-Type',ty);s.send_header('Content-Length',str(len(b)));s.end_headers();s.wfile.write(b)

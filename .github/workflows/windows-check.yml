@@ -15,7 +15,10 @@ jobs:
           # Fetched by address: actions/checkout does not support SHA-256 repositories.
           $script = irm https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/install.ps1
           $new = [regex]::Match($script, '(?m)^# Version: (\S+)').Groups[1].Value
-          $script.Replace($new, '0.0.1') | iex
+          # Only main is served to installed apps, so other branches skip the update part.
+          $isMain = '${{ github.ref_name }}' -eq 'main'
+          $first = if ($isMain) { '0.0.1' } else { $new }
+          $script.Replace("$new", $first) | iex
           $dir = "$env:LOCALAPPDATA\BermudaWeather"
           $app = 'http://127.0.0.1:47832'
           function Check($expect) {
@@ -32,16 +35,39 @@ jobs:
           }
           if (-not (Test-Path "$([Environment]::GetFolderPath('Desktop'))\Bermuda Weather.lnk")) { throw 'No desktop shortcut.' }
           Start-Sleep 5
-          Check '0.0.1'
-          $before = $script:window.ProcessId
-          try { Invoke-RestMethod -TimeoutSec 60 -Method Post "$app/update" | Out-Null; throw 'bad' } catch { if ("$_" -eq 'bad') { throw 'An update was accepted from outside the app.' } }
-          # GitHub can take a few minutes to serve a new file from the main branch.
-          for ($i = 0; $i -lt 40; $i++) { $v = Invoke-RestMethod -TimeoutSec 60 "$app/version?force=1"; if ($v.latest -eq $new) { break }; Start-Sleep 12 }
-          $v | ConvertTo-Json -Compress
-          if (-not $v.newer -or $v.latest -ne $new) { throw 'The new version was not offered.' }
-          $r = Invoke-RestMethod -TimeoutSec 60 -Method Post -Headers @{ 'X-Bermuda-Weather' = '1' } "$app/update"
-          if (-not $r.ok) { throw "Update failed: $($r.err)" }
-          for ($i = 0; $i -lt 30; $i++) { Start-Sleep 1; try { if ((Invoke-RestMethod -TimeoutSec 5 "$app/version").version -eq $new) { break } } catch { } }
-          Check $new
-          if ($script:window.ProcessId -ne $before) { throw 'The window did not stay open through the update.' }
-          'Update button works.'
+          Check $first
+          if ($isMain) {
+            $before = $script:window.ProcessId
+            try { Invoke-RestMethod -TimeoutSec 60 -Method Post "$app/update" | Out-Null; throw 'bad' } catch { if ("$_" -eq 'bad') { throw 'An update was accepted from outside the app.' } }
+            # GitHub can take a few minutes to serve a new file from the main branch.
+            for ($i = 0; $i -lt 40; $i++) { $v = Invoke-RestMethod -TimeoutSec 60 "$app/version?force=1"; if ($v.latest -eq $new) { break }; Start-Sleep 12 }
+            $v | ConvertTo-Json -Compress
+            if (-not $v.newer -or $v.latest -ne $new) { throw 'The new version was not offered.' }
+            $r = Invoke-RestMethod -TimeoutSec 60 -Method Post -Headers @{ 'X-Bermuda-Weather' = '1' } "$app/update"
+            if (-not $r.ok) { throw "Update failed: $($r.err)" }
+            for ($i = 0; $i -lt 30; $i++) { Start-Sleep 1; try { if ((Invoke-RestMethod -TimeoutSec 5 "$app/version").version -eq $new) { break } } catch { } }
+            Check $new
+            if ($script:window.ProcessId -ne $before) { throw 'The window did not stay open through the update.' }
+            'Update button works.'
+          }
+          foreach ($view in 'r500', 'r250', 'r100', 'parish', 'sat', 'atl') {
+            $list = Invoke-RestMethod -TimeoutSec 60 "$app/radar/$view"
+            if ($list.err -or -not $list.frames) { throw "No images for ${view}: $($list.err)" }
+            $last = @($list.frames)[-1]
+            $image = Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 "$app/frame/$view/$($last.f)"
+            $age = [int]([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - $last.at / 1000) / 60
+            "$view OK, $(@($list.frames).Count) images, latest $($last.f), $([int]$age) minutes old, $($image.RawContentLength) bytes"
+          }
+          foreach ($bad in 'r250/..%2F..%2Fport.txt', 'r250/port.txt', 'nope/2026-01-01-0000_a.png') {
+            try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 "$app/frame/$bad" | Out-Null; throw 'bad' } catch { if ("$_" -eq 'bad') { throw "Served $bad" } }
+          }
+          $edge = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe').'(default)'
+          New-Item -ItemType Directory -Force shots | Out-Null
+          foreach ($tab in 'home', 'charts', 'radar') {
+            Start-Process $edge -Wait -ArgumentList '--headless=new', '--disable-gpu', "--user-data-dir=$env:TEMP\shot", '--window-size=1180,900', '--virtual-time-budget=25000', "--screenshot=$PWD\shots\$tab.png", "$app/#$tab"
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots
+          retention-days: 3
