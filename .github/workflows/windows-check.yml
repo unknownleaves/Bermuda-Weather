@@ -62,10 +62,25 @@ jobs:
             try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 "$app/frame/$bad" | Out-Null; throw 'bad' } catch { if ("$_" -eq 'bad') { throw "Served $bad" } }
           }
           $edge = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe').'(default)'
-          $out = "$env:TEMP\page.html"
-          foreach ($tab in 'charts', 'radar') {
-            Start-Process $edge -Wait -RedirectStandardOutput $out -ArgumentList '--headless=new', '--disable-gpu', "--user-data-dir=$env:TEMP\shot", '--window-size=1180,900', '--virtual-time-budget=25000', '--dump-dom', "$app/#$tab"
-            $dom = Get-Content -Raw -Encoding UTF8 $out
-            if ($tab -eq 'charts') { if ([regex]::Matches($dom, 'class="xh"').Count -lt 5) { throw 'The charts were not drawn.' }; 'Charts drawn in Edge.' }
-            else { $m = [regex]::Match($dom, '<canvas[^>]*aria-label="([^"]+)"[^>]*>'); if (-not $m.Success -or $m.Value -notmatch 'width="1032"') { throw 'The radar was not drawn.' }; "Radar drawn in Edge: $($m.Groups[1].Value)" }
+          # Drive a real Edge page in real time through its debugging port.
+          Start-Process $edge -ArgumentList '--headless=new', '--disable-gpu', "--user-data-dir=$env:TEMP\probe", '--window-size=1180,900', '--remote-debugging-port=9333', '--remote-allow-origins=*', "$app/#radar"
+          Start-Sleep 20
+          $target = Invoke-RestMethod -TimeoutSec 30 http://127.0.0.1:9333/json | ForEach-Object { $_ } | Where-Object { $_.url -like "$app/*" } | Select-Object -First 1
+          $none = [Threading.CancellationToken]::None
+          $ws = New-Object Net.WebSockets.ClientWebSocket
+          $ws.ConnectAsync([Uri]$target.webSocketDebuggerUrl, $none).Wait()
+          $script:n = 0
+          function Ask($js) {
+            $script:n++
+            $msg = @{ id = $script:n; method = 'Runtime.evaluate'; params = @{ expression = $js; awaitPromise = $true; returnByValue = $true } } | ConvertTo-Json -Compress -Depth 5
+            $ws.SendAsync([ArraySegment[byte]][Text.Encoding]::UTF8.GetBytes($msg), 'Text', $true, $none).Wait()
+            $text = ''; $buf = New-Object byte[] 65536
+            do { $r = $ws.ReceiveAsync([ArraySegment[byte]]$buf, $none).Result; $text += [Text.Encoding]::UTF8.GetString($buf, 0, $r.Count) } until ($r.EndOfMessage)
+            ($text | ConvertFrom-Json).result.result.value
           }
+          $state = Ask "(()=>{const c=document.querySelector('#rcv');const d=c.width>300?c.getContext('2d').getImageData(0,0,c.width,c.height).data:[];const s=new Set();for(let i=0;i<d.length;i+=400)s.add(d[i]+','+d[i+1]+','+d[i+2]);return [c.width,c.height,s.size,c.getAttribute('aria-label'),document.querySelector('#rn').textContent,document.querySelector('#rst').textContent].join(' | ')})()"
+          "Radar in Edge: $state"
+          if ([int]($state -split ' \| ')[2] -lt 8) { throw 'The radar was not drawn.' }
+          $charts = Ask "(()=>{document.querySelector('[data-tab=charts]').click();return document.querySelectorAll('.ch svg').length+' charts: '+[...document.querySelectorAll('.cc h3')].map(h=>h.textContent).join('; ')})()"
+          $charts
+          if ([int]($charts -split ' ')[0] -lt 5) { throw 'The charts were not drawn.' }
