@@ -557,7 +557,8 @@ static class Host
     static Process Open(string browser, int port)
     {
         ProcessStartInfo p = new ProcessStartInfo(browser);
-        p.UseShellExecute = false;
+        // Started through the shell so the window does not inherit, and keep open, this program's network port.
+        p.UseShellExecute = true;
         p.Arguments = "--app=http://127.0.0.1:" + port + "/ --user-data-dir=\"" + Path.Combine(Dir, "window") + "\" --window-size=1180,900 --no-first-run --no-default-browser-check --disable-background-mode";
         return Process.Start(p);
     }
@@ -636,7 +637,7 @@ static class Host
             if (restart)
             {
                 ProcessStartInfo p = new ProcessStartInfo(Application.ExecutablePath, "/attach");
-                p.UseShellExecute = false;
+                p.UseShellExecute = true;
                 Process.Start(p);
             }
         }

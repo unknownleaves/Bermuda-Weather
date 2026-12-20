@@ -7,7 +7,7 @@ permissions:
 jobs:
   install:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - name: Install an older version, then use the Update button's route
         shell: powershell
@@ -20,10 +20,10 @@ jobs:
           $app = 'http://127.0.0.1:47832'
           function Check($expect) {
             if (-not (Test-Path "$dir\BermudaWeather.exe")) { throw 'The app was not built.' }
-            $page = Invoke-WebRequest -UseBasicParsing "$app/"
+            $page = Invoke-WebRequest -TimeoutSec 60 -UseBasicParsing "$app/"
             if ($page.Content -notmatch [regex]::Escape("VER='$expect'")) { throw "The page is not version $expect." }
             foreach ($id in 'obs', 'pub', 'mar', 'warn', 'model', 'tide?y=2026&m=12', 'sun?y=2026&m=12') {
-              $r = Invoke-RestMethod "$app/src/$id"
+              $r = Invoke-RestMethod -TimeoutSec 60 "$app/src/$id"
               if (-not $r.body -or $r.stale) { throw "No live data for ${id}: $($r.err)" }
             }
             $script:window = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*--app=$app/*" } | Select-Object -First 1
@@ -34,14 +34,14 @@ jobs:
           Start-Sleep 5
           Check '0.0.1'
           $before = $script:window.ProcessId
-          try { Invoke-RestMethod -Method Post "$app/update" | Out-Null; throw 'bad' } catch { if ("$_" -eq 'bad') { throw 'An update was accepted from outside the app.' } }
+          try { Invoke-RestMethod -TimeoutSec 60 -Method Post "$app/update" | Out-Null; throw 'bad' } catch { if ("$_" -eq 'bad') { throw 'An update was accepted from outside the app.' } }
           # GitHub can take a few minutes to serve a new file from the main branch.
-          for ($i = 0; $i -lt 40; $i++) { $v = Invoke-RestMethod "$app/version?force=1"; if ($v.latest -eq $new) { break }; Start-Sleep 12 }
+          for ($i = 0; $i -lt 40; $i++) { $v = Invoke-RestMethod -TimeoutSec 60 "$app/version?force=1"; if ($v.latest -eq $new) { break }; Start-Sleep 12 }
           $v | ConvertTo-Json -Compress
           if (-not $v.newer -or $v.latest -ne $new) { throw 'The new version was not offered.' }
-          $r = Invoke-RestMethod -Method Post -Headers @{ 'X-Bermuda-Weather' = '1' } "$app/update"
+          $r = Invoke-RestMethod -TimeoutSec 60 -Method Post -Headers @{ 'X-Bermuda-Weather' = '1' } "$app/update"
           if (-not $r.ok) { throw "Update failed: $($r.err)" }
-          for ($i = 0; $i -lt 30; $i++) { Start-Sleep 1; try { if ((Invoke-RestMethod "$app/version").version -eq $new) { break } } catch { } }
+          for ($i = 0; $i -lt 30; $i++) { Start-Sleep 1; try { if ((Invoke-RestMethod -TimeoutSec 5 "$app/version").version -eq $new) { break } } catch { } }
           Check $new
           if ($script:window.ProcessId -ne $before) { throw 'The window did not stay open through the update.' }
           'Update button works.'
