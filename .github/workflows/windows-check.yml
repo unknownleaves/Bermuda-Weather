@@ -62,12 +62,10 @@ jobs:
             try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 "$app/frame/$bad" | Out-Null; throw 'bad' } catch { if ("$_" -eq 'bad') { throw "Served $bad" } }
           }
           $edge = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe').'(default)'
-          New-Item -ItemType Directory -Force shots | Out-Null
-          foreach ($tab in 'home', 'charts', 'radar') {
-            Start-Process $edge -Wait -ArgumentList '--headless=new', '--disable-gpu', "--user-data-dir=$env:TEMP\shot", '--window-size=1180,900', '--virtual-time-budget=25000', "--screenshot=$PWD\shots\$tab.png", "$app/#$tab"
+          $out = "$env:TEMP\page.html"
+          foreach ($tab in 'charts', 'radar') {
+            Start-Process $edge -Wait -RedirectStandardOutput $out -ArgumentList '--headless=new', '--disable-gpu', "--user-data-dir=$env:TEMP\shot", '--window-size=1180,900', '--virtual-time-budget=25000', '--dump-dom', "$app/#$tab"
+            $dom = Get-Content -Raw -Encoding UTF8 $out
+            if ($tab -eq 'charts') { if ([regex]::Matches($dom, 'class="xh"').Count -lt 5) { throw 'The charts were not drawn.' }; 'Charts drawn in Edge.' }
+            else { $m = [regex]::Match($dom, '<canvas[^>]*aria-label="([^"]+)"[^>]*>'); if (-not $m.Success -or $m.Value -notmatch 'width="1032"') { throw 'The radar was not drawn.' }; "Radar drawn in Edge: $($m.Groups[1].Value)" }
           }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: screenshots
-          path: shots
-          retention-days: 3
