@@ -1,0 +1,49 @@
+name: Android build
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Get the code
+        # actions/checkout does not support SHA-256 repositories.
+        run: |
+          git clone -q https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} .
+          git checkout -q ${{ github.sha }}
+      - name: Build the APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          # The signing key lives in the repo's secrets. Without it, a throwaway key is used and nothing is released.
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/app.p12"; echo "SIGNED=1" >> "$GITHUB_ENV"
+          else export KS_PASS=throwaway; keytool -genkeypair -keystore "$RUNNER_TEMP/app.p12" -storetype PKCS12 -storepass $KS_PASS -keypass $KS_PASS -alias app -keyalg RSA -keysize 3072 -validity 400 -dname "CN=Test build"; echo "No signing key set, so this build will not be released."; fi
+          KEYSTORE="$RUNNER_TEMP/app.p12" bash android/build.sh
+      - name: Enable the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          pip install -q pillow
+      - name: Test on an Android phone emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 android/emulator_test.py
+      - name: Release
+        if: github.ref_name == 'main' && env.SIGNED == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cat VERSION)
+          if gh release view "v$V" >/dev/null 2>&1; then gh release upload "v$V" out/BermudaWeather.apk --clobber
+          else gh release create "v$V" out/BermudaWeather.apk --target ${{ github.sha }} --title "Bermuda Weather $V" --notes "Android app. On your phone, download BermudaWeather.apk below and open it to install. For Windows, see the README."; fi

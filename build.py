@@ -71,4 +71,5 @@ main{padding:28px 24px}ol{padding-left:22px;margin:0 0 24px}pre{background:#2311
 <main><div><ol><li>Press Copy script.</li><li>Open PowerShell from the Start menu. It does not need to run as administrator.</li><li>Press Ctrl+V, then Enter.</li></ol><p>The app opens by itself and adds a desktop shortcut. It needs Microsoft Edge or Chrome.</p><pre id="p" tabindex="0">'''+html.escape(ps)+'''</pre></div></main>
 <script>{const p=document.getElementById('p'),s=document.getElementById('s');document.getElementById('c').onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);s.textContent='Copied. Now paste it into PowerShell.'}catch(e){const r=document.createRange();r.selectNodeContents(p);const g=getSelection();g.removeAllRanges();g.addRange(r);s.textContent='Selected below. Press Ctrl+C to copy it.'}}}</script></body></html>'''
 import os
+os.makedirs('dist',exist_ok=True);open('dist/app.html','w').write(app)
 if os.environ.get('COPY_PAGE'):open(os.environ['COPY_PAGE'],'w').write(page)

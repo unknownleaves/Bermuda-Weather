@@ -1,6 +1,7 @@
 name: Windows install check
 on:
   push:
+    branches: ['**']
   workflow_dispatch:
 permissions:
   contents: read

@@ -14,6 +14,12 @@ irm https://raw.githubusercontent.com/unknownleaves/bermuda-weather/main/install
 
 It needs Microsoft Edge or Google Chrome. After that, use the **Check for updates** button in the app.
 
+## Android
+
+On your phone, download [BermudaWeather.apk](https://github.com/unknownleaves/bermuda-weather/releases/latest/download/BermudaWeather.apk) and open it. Android will ask you to allow installs from your browser the first time. The app's **Check for updates** button downloads new versions.
+
+Releases are signed with a key kept in the repository's Actions secrets (`ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`). Without them, the build uses a throwaway key and makes no release.
+
 ## Where the numbers come from
 
 - Readings, warnings, forecasts, tides, sun times, radar and satellite images: [Bermuda Weather Service](https://www.weather.bm)

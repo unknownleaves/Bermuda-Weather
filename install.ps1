@@ -1,5 +1,5 @@
 # Bermuda Weather - installs for your Windows account only, no admin needed.
-# Version: 1.2.0
+# Version: 1.3.0
 & {
 $ErrorActionPreference = 'Stop'
 $dir = Join-Path $env:LOCALAPPDATA 'BermudaWeather'
@@ -59,13 +59,13 @@ main{min-height:calc(100vh - 60px)}.sm{font-size:14px}.foot{padding-block:22px 2
 @media(max-width:860px){.rg2{grid-template-columns:minmax(0,1fr)}.rs{min-height:0}}
 details{background:#fff;border-radius:8px;margin-top:18px;padding:0 18px}summary{font-weight:600;padding:16px 0;cursor:pointer}.sc{overflow-x:auto;padding-bottom:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 10px;border-top:1px solid #e4dfdc;white-space:nowrap}th:first-child{text-align:left}
 nav #upd.new{background:#ffd84d;color:#2c2100}.cc+.foot,.cg+.cc{margin-top:18px}.reef .cc{margin-top:26px}.wall .cc{margin-top:18px}
-@media(max-width:760px){.cg{grid-template-columns:minmax(0,1fr)}.cc{padding-inline:12px}.wrap{padding-inline:18px}.fx circle{display:none}.hero,.two{grid-template-columns:minmax(0,1fr)}.big{font-size:136px}.stats{grid-template-columns:repeat(2,auto)}.gn{font-size:220px}.seas b{font-size:46px}.mods{gap:8px}nav .sp{display:none}}
+@media(max-width:760px){nav .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav button,nav a,nav b{flex:none}.cg{grid-template-columns:minmax(0,1fr)}.cc{padding-inline:12px}.wrap{padding-inline:18px}.fx circle{display:none}.hero,.two{grid-template-columns:minmax(0,1fr)}.big{font-size:136px}.stats{grid-template-columns:repeat(2,auto)}.gn{font-size:220px}.seas b{font-size:46px}.mods{gap:8px}nav .sp{display:none}}
 </style></head><body>
 <nav><div class="wrap"><b>Bermuda</b><button data-tab="home">Home</button><button data-tab="charts">Charts</button><button data-tab="radar">Radar</button><button data-tab="gust">Gusts</button><button data-tab="reef">Reef</button><span class="sp"></span>
 <button id="unit"></button><a class="b" href="https://www.windy.com/32.364/-64.678?gust,32.364,-64.678,8" target="_blank" rel="noopener">Open Windy</a><button id="ref">Refresh</button><button id="upd">Check for updates</button></div></nav>
 <div id="bad" role="status" hidden></div><main id="m"><div class="wrap" style="color:#fff;padding-top:60px"><h1>Reading weather.bm...</h1></div></main>
 <script>
-const VER='1.2.0';
+const VER='1.3.0';
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const H=3600000;
@@ -345,6 +345,7 @@ async function update(){
   if(!up.newer){say('Checking...');const v=await version(true);working=false;
     if(v&&v.newer)say('Update to '+v.latest,true);else{say(v&&!v.err?'Up to date ('+VER+')':'Could not check');setTimeout(()=>{if(!working&&!up.newer)say('Check for updates');},6000);}return;}
   const want=up.latest;say('Updating...',true);let r;try{r=await (await fetch('/update',{method:'POST',headers:{'X-Bermuda-Weather':'1'}})).json();}catch(e){r={err:'the app did not answer'};}
+  if(r.download){working=false;say('Update to '+want,true);return notice('Bermuda Weather '+want+' is downloading. Open the download to install it over this version.');}
   if(!r.ok){working=false;say('Update to '+want,true);return notice('The update did not install: '+r.err+' Your current version is unchanged.');}
   for(let i=0;i<60;i++){await new Promise(z=>setTimeout(z,1000));try{const v=await (await fetch('/version')).json();if(v.version==want)return location.reload();}catch(e){}}
   working=false;say('Update to '+want,true);notice('The update is taking longer than expected. Close Bermuda Weather and open it again.');
@@ -375,7 +376,7 @@ static class Host
     static readonly Dictionary<string, object> Locks = new Dictionary<string, object>();
     static long lastHit = DateTime.UtcNow.Ticks;
 
-    const string AppVersion = "1.2.0";
+    const string AppVersion = "1.3.0";
     const string UpdateUrl = "https://raw.githubusercontent.com/unknownleaves/bermuda-weather/main/install.ps1";
     static readonly object UpdateGate = new object();
     static string updateText, latest = AppVersion, updateError = "";
