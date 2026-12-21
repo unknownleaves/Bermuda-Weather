@@ -6,10 +6,16 @@ def adb(*a, raw=False):
 def screen():
     adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')
     return adb('shell', 'cat', '/sdcard/ui.xml')
+W = int(re.search(r'(\d+)x\d+', adb('shell', 'wm', 'size')).group(1))
 def tap(xml, label):
     m = re.search(r'(?:text|content-desc)="' + re.escape(label) + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
     if not m: return False
-    x1, y1, x2, y2 = map(int, m.groups()); adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)); return True
+    x1, y1, x2, y2 = map(int, m.groups())
+    if x2 > W:  # the menu scrolls sideways on phones: swipe it along first
+        y = (y1 + y2) // 2; adb('shell', 'input', 'swipe', str(W - 40), str(y), '40', str(y), '300'); time.sleep(1)
+        m = re.search(r'(?:text|content-desc)="' + re.escape(label) + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', screen())
+        x1, y1, x2, y2 = map(int, m.groups())
+    adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)); return True
 def shot(name):
     from PIL import Image
     im = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', raw=True))).convert('RGB'); im.thumbnail((360, 800))
@@ -34,8 +40,10 @@ for tab, want in (('Charts', 'Gusts peak'), ('Radar', 'minute'), ('Reef', 'Insid
     print(tab.upper(), re.findall(r'text="([^"]+)"', x)[:30]); shot(tab.lower())
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(2)
 if 'L.F. Wade' not in screen(): fail.append('Back did not return to Home')
-log = adb('logcat', '-d')
-for line in log.splitlines():
-    if 'FATAL' in line or 'Uncaught' in line or ('AndroidRuntime' in line and ' E ' in line): print('LOG', line); fail.append('error in log')
+pid = adb('shell', 'pidof', 'bm.weather.app').strip()
+if not pid: fail.append('the app is not running')
+for line in adb('logcat', '-d').splitlines():
+    # Only this app's own crashes and page script errors count, not the test tools'.
+    if 'Uncaught' in line or ('AndroidRuntime' in line and 'bm.weather.app' in line): print('LOG', line); fail.append('error in log')
 print('FAILED: ' + '; '.join(sorted(set(fail))) if fail else 'ALL GOOD')
 sys.exit(1 if fail else 0)
