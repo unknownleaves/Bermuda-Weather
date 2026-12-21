@@ -21,6 +21,10 @@ def shot(name):
     im = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', raw=True))).convert('RGB'); im.thumbnail((360, 800))
     b = io.BytesIO(); im.save(b, 'JPEG', quality=55); print('SHOT', name, base64.b64encode(b.getvalue()).decode())
 print(adb('install', '-r', 'out/BermudaWeather.apk'))
+for i in range(40):  # the emulator's network can take a while to come up
+    if ' 0% packet loss' in adb('shell', 'ping', '-c', '1', '-W', '3', 'www.weather.bm'): print('network up'); break
+    time.sleep(3)
+else: print('network never came up')
 adb('logcat', '-c'); adb('shell', 'am', 'start', '-n', 'bm.weather.app/.MainActivity')
 fail = []
 xml = ''
@@ -44,6 +48,6 @@ pid = adb('shell', 'pidof', 'bm.weather.app').strip()
 if not pid: fail.append('the app is not running')
 for line in adb('logcat', '-d').splitlines():
     # Only this app's own crashes and page script errors count, not the test tools'.
-    if 'Uncaught' in line or ('AndroidRuntime' in line and 'bm.weather.app' in line): print('LOG', line); fail.append('error in log')
+    if ('chromium' in line and 'Uncaught' in line) or ('AndroidRuntime' in line and 'bm.weather.app' in line): print('LOG', line); fail.append('error in log')
 print('FAILED: ' + '; '.join(sorted(set(fail))) if fail else 'ALL GOOD')
 sys.exit(1 if fail else 0)
