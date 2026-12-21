@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -89,14 +90,18 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         // Back returns to Home first, then leaves the app.
-        web.evaluateJavascript("(()=>{if(S.tab!='home'){document.querySelector('[data-tab=home]').click();return 1}return 0})()", v -> {
-            if (!"1".equals(v)) finish();
+        web.evaluateJavascript("(()=>{if(S.tab!='home'){document.querySelector('[data-tab=home]').click();return 1}return 0})()", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String v) { if (!"1".equals(v)) finish(); }
         });
     }
 
-    void open(String url) {
-        runOnUiThread(() -> {
-            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { }
+    void open(final String url) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { }
+            }
         });
     }
 
@@ -182,7 +187,10 @@ public class MainActivity extends Activity {
         return b.append('"').toString();
     }
 
-    Object lockFor(String key) { return locks.computeIfAbsent(key, k -> new Object()); }
+    Object lockFor(String key) {
+        locks.putIfAbsent(key, new Object());
+        return locks.get(key);
+    }
 
     static String urlFor(String id, String query) {
         if (id.equals("obs")) return BWS + "observations.asp";

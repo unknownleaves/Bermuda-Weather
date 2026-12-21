@@ -5,8 +5,9 @@ cd "$(dirname "$0")/.."
 python3 build.py
 VER=$(cat VERSION); IFS=. read -r A B C <<<"$VER"; CODE=$((A * 10000 + B * 100 + C))
 SDK=${ANDROID_HOME:-$ANDROID_SDK_ROOT}
-BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
-JAR=$(ls -d "$SDK"/platforms/android-* | sort -V | tail -1)/android.jar
+# Newest stable versions only, never previews or betas.
+BT=$(ls -d "$SDK"/build-tools/* | grep -E '/[0-9.]+$' | sort -V | tail -1)
+JAR=$(ls -d "$SDK"/platforms/android-* | grep -E '/android-[0-9]+$' | sort -V | tail -1)/android.jar
 echo "Build tools $BT, platform $JAR, version $VER ($CODE)"
 O=out; rm -rf $O; mkdir -p $O/assets $O/classes $O/gen
 cp dist/app.html $O/assets/app.html
