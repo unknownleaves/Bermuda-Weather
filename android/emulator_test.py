@@ -21,16 +21,13 @@ def shot(name):
     im = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', raw=True))).convert('RGB'); im.thumbnail((360, 800))
     b = io.BytesIO(); im.save(b, 'JPEG', quality=55); print('SHOT', name, base64.b64encode(b.getvalue()).decode())
 print(adb('install', '-r', 'out/BermudaWeather.apk'))
-for i in range(40):  # the emulator's network can take a while to come up
-    if ' 0% packet loss' in adb('shell', 'ping', '-c', '1', '-W', '3', 'www.weather.bm'): print('network up'); break
-    time.sleep(3)
-else: print('network never came up')
 adb('logcat', '-c'); adb('shell', 'am', 'start', '-n', 'bm.weather.app/.MainActivity')
 fail = []
 xml = ''
 for i in range(30):
     time.sleep(3); xml = screen()
     if 'L.F. Wade' in xml: break
+    if i == 10 and 'Could not read' in xml: tap(xml, 'Refresh')  # the emulator's network can come up late
 texts = re.findall(r'text="([^"]+)"', xml); print('HOME', texts[:60])
 for want in ('Charts', 'Radar', 'Refresh', 'Check for updates', 'L.F. Wade'):
     if not any(want in t for t in texts): fail.append('home is missing ' + want)

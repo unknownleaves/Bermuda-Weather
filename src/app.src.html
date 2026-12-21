@@ -8,7 +8,7 @@ h1,h2,p{margin:0}button,a.b{font:600 15px Figtree,"Segoe UI",sans-serif;cursor:p
 button:focus-visible,a:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
 h2{font:700 25px/1.12 Gabarito,"Segoe UI",sans-serif}.wrap{max-width:1120px;margin:0 auto;padding:0 24px;width:100%}
 nav{background:#0e2129;color:#fff;position:sticky;top:0;z-index:5}nav .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:8px}
-nav b{font:700 20px Gabarito,"Segoe UI",sans-serif;margin-right:10px}nav .sp{flex:1}
+nav .nt{display:contents}nav b{font:700 20px Gabarito,"Segoe UI",sans-serif;margin-right:10px}nav .sp{flex:1}
 nav button,nav a{height:44px;padding:0 15px;border:0;border-radius:8px;background:transparent;color:#fff;display:inline-flex;align-items:center;text-decoration:none}
 nav button:hover,nav a:hover{background:#25414d}nav button[aria-pressed=true]{background:#fff;color:#0e2129}
 #bad{background:#ffe9a8;color:#2c2100}#bad .wrap{padding-block:10px}
@@ -52,9 +52,9 @@ main{min-height:calc(100vh - 60px)}.sm{font-size:14px}.foot{padding-block:22px 2
 @media(max-width:860px){.rg2{grid-template-columns:minmax(0,1fr)}.rs{min-height:0}}
 details{background:#fff;border-radius:8px;margin-top:18px;padding:0 18px}summary{font-weight:600;padding:16px 0;cursor:pointer}.sc{overflow-x:auto;padding-bottom:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 10px;border-top:1px solid #e4dfdc;white-space:nowrap}th:first-child{text-align:left}
 nav #upd.new{background:#ffd84d;color:#2c2100}.cc+.foot,.cg+.cc{margin-top:18px}.reef .cc{margin-top:26px}.wall .cc{margin-top:18px}
-@media(max-width:760px){nav .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav button,nav a,nav b{flex:none}.cg{grid-template-columns:minmax(0,1fr)}.cc{padding-inline:12px}.wrap{padding-inline:18px}.fx circle{display:none}.hero,.two{grid-template-columns:minmax(0,1fr)}.big{font-size:136px}.stats{grid-template-columns:repeat(2,auto)}.gn{font-size:220px}.seas b{font-size:46px}.mods{gap:8px}nav .sp{display:none}}
+@media(max-width:760px){nav .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav button,nav a,nav b{flex:none}nav .nt{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px;background:#0e2129;box-shadow:0 -1px #25414d}nav .nt button{padding:0;justify-content:center;height:48px}body{padding-bottom:62px}.cg{grid-template-columns:minmax(0,1fr)}.cc{padding-inline:12px}.wrap{padding-inline:18px}.fx circle{display:none}.hero,.two{grid-template-columns:minmax(0,1fr)}.big{font-size:136px}.stats{grid-template-columns:repeat(2,auto)}.gn{font-size:220px}.seas b{font-size:46px}.mods{gap:8px}nav .sp{display:none}}
 </style></head><body>
-<nav><div class="wrap"><b>Bermuda</b><button data-tab="home">Home</button><button data-tab="charts">Charts</button><button data-tab="radar">Radar</button><button data-tab="gust">Gusts</button><button data-tab="reef">Reef</button><span class="sp"></span>
+<nav><div class="wrap"><b>Bermuda</b><span class="nt"><button data-tab="home">Home</button><button data-tab="charts">Charts</button><button data-tab="radar">Radar</button><button data-tab="gust">Gusts</button><button data-tab="reef">Reef</button></span><span class="sp"></span>
 <button id="unit"></button><a class="b" href="https://www.windy.com/32.364/-64.678?gust,32.364,-64.678,8" target="_blank" rel="noopener">Open Windy</a><button id="ref">Refresh</button><button id="upd">Check for updates</button></div></nav>
 <div id="bad" role="status" hidden></div><main id="m"><div class="wrap" style="color:#fff;padding-top:60px"><h1>Reading weather.bm...</h1></div></main>
 <script>
