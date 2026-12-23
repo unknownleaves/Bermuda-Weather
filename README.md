@@ -1,5 +1,7 @@
 # Bermuda Weather
 
+> **Bermuda Weather is not open source. All rights reserved.** You need the owner's written permission before you use, share or sell it. To ask, [open an issue](https://github.com/unknownleaves/Bermuda-Weather/issues). See [LICENSE](LICENSE).
+
 A Windows desktop app for Bermuda's weather: current readings, warnings, charts, a radar and satellite loop, hourly gusts, seas inside and outside the reef, and tides.
 
 ![Bermuda Weather icon](icon/icon-256.png)
@@ -32,3 +34,7 @@ This is not an official Bermuda Weather Service app. For safety decisions, go by
 `python build.py` joins the files in `src` and `icon` into `install.ps1`.
 
 To release an update, raise the number in `VERSION`, run `python build.py`, push to a branch to test it on Windows, then push to `main`. Installed apps offer it on their Update button.
+
+## Licence
+
+Copyright © 2026 unknownleaves. All rights reserved. Bermuda Weather is proprietary software. Using, copying, changing, sharing or selling it needs the owner's written permission, and unauthorised use may lead to legal action: see [LICENSE](LICENSE). Third-party components keep their own licences.
